@@ -2,6 +2,8 @@ screenshots/*
 !screenshots/.gitkeep
 reports/*
 !reports/.gitkeep
+!reports/export_testcases.py
+!reports/validate_testcases.py
 .DS_Store
 *.log
 .env
