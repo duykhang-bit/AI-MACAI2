@@ -4,8 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sắp Tết - Xuân Đinh Mùi 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400&subset=vietnamese&display=swap" rel="stylesheet">
 <style>
-  :root { --red:#9b1b1f; --red2:#c0262d; --gold:#f2c46d; --cream:#fffaf2; --ink:#5a1013; }
+  :root { --serif:"Noto Serif","Times New Roman",serif; --red:#9b1b1f; --red2:#c0262d; --gold:#f2c46d; --cream:#fffaf2; --ink:#5a1013; }
   * { box-sizing:border-box; margin:0; padding:0; }
   body { font-family:"Segoe UI",Roboto,Arial,sans-serif; background:var(--cream); color:#3b2a2a; }
   .topbar { background:#5e0d10; color:var(--gold); text-align:center; font-size:13px; letter-spacing:3px; padding:6px; }
@@ -17,7 +20,7 @@
   nav a:hover { color:var(--red2); }
   .hero { background:radial-gradient(circle at 50% 20%, var(--red2), var(--red) 60%, #6e1014); color:#fff; text-align:center; padding:90px 20px 70px; position:relative; overflow:hidden; }
   .hero .eyebrow { color:var(--gold); letter-spacing:3px; font-size:13px; font-weight:700; }
-  .hero h1 { font-family:Georgia,"Times New Roman",serif; font-size:clamp(40px,7vw,76px); margin:14px 0; }
+  .hero h1 { font-family:var(--serif); font-size:clamp(40px,7vw,76px); margin:14px 0; }
   .hero h1 em { color:var(--gold); font-weight:400; }
   .hero p { max-width:520px; margin:0 auto 26px; opacity:.9; line-height:1.6; }
   .btn { background:var(--gold); color:var(--ink); border:none; border-radius:999px; padding:12px 26px; font-weight:700; cursor:pointer; text-decoration:none; display:inline-block; }
@@ -29,23 +32,27 @@
   @keyframes swing { 0%,100%{transform:rotate(-6deg)} 50%{transform:rotate(6deg)} }
   section { padding:70px 6vw; text-align:center; }
   section .eyebrow { color:#c48a2c; letter-spacing:3px; font-size:13px; font-weight:700; }
-  section h2 { font-family:Georgia,serif; color:var(--ink); font-size:clamp(28px,4vw,42px); margin:10px 0 8px; }
+  section h2 { font-family:var(--serif); color:var(--ink); font-size:clamp(28px,4vw,42px); margin:10px 0 8px; }
   section > p.sub { color:#8a6f66; margin-bottom:34px; }
   .count { display:flex; justify-content:center; gap:18px; flex-wrap:wrap; }
   .box { background:#fff; border:1px solid #f0dcc0; border-radius:16px; width:130px; padding:22px 0; box-shadow:0 6px 18px rgba(155,27,31,.08); }
-  .box b { display:block; font-size:44px; color:var(--red); font-family:Georgia,serif; }
+  .box b { display:block; font-size:44px; color:var(--red); font-family:var(--serif); }
   .box span { color:#8a6f66; font-size:13px; text-transform:uppercase; letter-spacing:2px; }
   .cal { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; max-width:900px; margin:0 auto; }
   .day { background:#fff; border-radius:14px; padding:18px; border-top:4px solid var(--red); text-align:left; }
   .day b { color:var(--red); font-size:18px; } .day div { color:#8a6f66; font-size:13px; margin-top:4px; }
-  .wish { max-width:640px; margin:0 auto 22px; background:#fff; border-radius:16px; padding:30px; font-family:Georgia,serif; font-size:22px; color:var(--ink); min-height:120px; display:grid; place-items:center; border:1px dashed #e6c58f; }
+  .wish { max-width:640px; margin:0 auto 22px; background:#fff; border-radius:16px; padding:30px; font-family:var(--serif); font-size:22px; color:var(--ink); min-height:120px; display:grid; place-items:center; border:1px dashed #e6c58f; }
   .envelopes { display:flex; justify-content:center; gap:18px; flex-wrap:wrap; }
   .env { width:110px; height:150px; border-radius:12px; background:linear-gradient(var(--red2),var(--red)); color:var(--gold); display:grid; place-items:center; font-size:28px; cursor:pointer; transition:transform .2s; border:none; }
   .env:hover { transform:translateY(-6px) rotate(-2deg); }
   .env.open { background:#fff; color:var(--red); font-size:18px; font-weight:700; border:2px solid var(--red); cursor:default; }
   #lxResult { margin-top:18px; color:var(--red); font-weight:700; min-height:24px; }
-  .cfg { max-width:560px; margin:26px auto 0; background:#fff; border-radius:16px; padding:24px; text-align:left; border:1px solid #f0dcc0; }
-  .cfg h3 { color:var(--ink); margin-bottom:14px; font-family:Georgia,serif; }
+  .cfgwrap { position:fixed; inset:0; background:rgba(40,8,10,.55); z-index:50; display:grid; place-items:center; padding:16px; }
+  .cfgwrap[hidden] { display:none; }
+  .cfg { position:relative; width:100%; max-width:560px; max-height:92vh; overflow:auto; background:#fff; border-radius:16px; padding:24px; text-align:left; border:1px solid #f0dcc0; box-shadow:0 20px 50px rgba(0,0,0,.3); }
+  .cfgx { position:absolute; top:12px; right:14px; border:none; background:none; font-size:20px; cursor:pointer; color:#8a6f66; }
+  .seal { cursor:default; user-select:none; -webkit-tap-highlight-color:transparent; }
+  .cfg h3 { color:var(--ink); margin-bottom:14px; font-family:var(--serif); }
   .cfg label { display:block; font-weight:600; color:var(--ink); font-size:14px; margin-bottom:12px; }
   .cfg small { font-weight:400; color:#8a6f66; }
   .cfg textarea, .cfg input:not([type=checkbox]) { width:100%; margin-top:6px; padding:10px; border:1px solid #e6c58f; border-radius:10px; font:inherit; }
@@ -61,7 +68,7 @@
 <body>
 <div class="topbar">✦ XUÂN ĐINH MÙI 2027 ✦</div>
 <header>
-  <div class="brand"><div class="seal">春</div><div><b>Sắp Tết</b><small>Một chút xuân, một chút thương</small></div></div>
+  <div class="brand"><div class="seal" id="seal">春</div><div><b>Sắp Tết</b><small>Một chút xuân, một chút thương</small></div></div>
   <nav><a href="#countdown">Đếm ngược</a><a href="#calendar">Lịch âm</a><a href="#wishes">Lời chúc</a><a href="#lixi">Lì xì</a></nav>
 </header>
 
@@ -116,10 +123,12 @@
   <div id="lxResult"></div>
   <div style="margin-top:22px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
     <button class="btn" onclick="buildEnvelopes()">🔄 Bốc lại</button>
-    <button class="btn" style="background:#fff;border:2px solid var(--gold)" onclick="toggleCfg()">⚙️ Tự cài lì xì</button>
   </div>
+</section>
 
-  <div id="cfg" class="cfg" hidden>
+<div id="cfgWrap" class="cfgwrap" hidden onclick="if(event.target===this)closeCfg()">
+  <div id="cfg" class="cfg">
+    <button class="cfgx" onclick="closeCfg()" aria-label="Đóng">✕</button>
     <h3>Cài đặt bao lì xì</h3>
     <label>Nội dung trong bao <small>(mỗi dòng 1 giải, ví dụ: 50.000đ hoặc Chúc phát tài)</small>
       <textarea id="cfgPrizes" rows="7"></textarea></label>
@@ -136,7 +145,7 @@
     <p id="cfgMsg" class="cfgmsg"></p>
     <p class="hint">Bấm <b>Lưu</b> để giữ cài đặt trên máy bạn. Muốn người khác bốc theo giải của bạn thì gửi họ <b>link chia sẻ</b>.</p>
   </div>
-</section>
+</div>
 
 <footer>Chúc mừng năm mới · Xuân Đinh Mùi 2027 · duykhang-bit</footer>
 
@@ -201,7 +210,7 @@
   function buildEnvelopes() {
     const envs = document.getElementById("envs");
     envs.innerHTML = "";
-    document.getElementById("lxResult").textContent = shared ? "🎁 Bạn đang bốc theo bộ lì xì được chia sẻ." : "";
+    document.getElementById("lxResult").textContent = "";
     let pool = cfg.prizes.slice();
     for (let i = 0; i < cfg.count; i++) {
       const b = document.createElement("button");
@@ -237,7 +246,17 @@
     });
   }
   function msg(t) { const m = document.getElementById("cfgMsg"); m.textContent = t; setTimeout(() => m.textContent = "", 3000); }
-  function toggleCfg() { const p = document.getElementById("cfg"); p.hidden = !p.hidden; if (!p.hidden) fillForm(); }
+  // Lối vào bí mật: bấm logo 春 5 lần liên tiếp (trong 3 giây) để mở cài đặt
+  function openCfg() { fillForm(); document.getElementById("cfgWrap").hidden = false; }
+  function closeCfg() { document.getElementById("cfgWrap").hidden = true; }
+  let taps = 0, tapTimer = null;
+  document.getElementById("seal").addEventListener("click", () => {
+    taps++;
+    clearTimeout(tapTimer);
+    tapTimer = setTimeout(() => taps = 0, 3000);
+    if (taps >= 5) { taps = 0; openCfg(); }
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeCfg(); });
   function saveCfg() {
     cfg = readForm(); shared = false;
     try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {}
