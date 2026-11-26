@@ -44,6 +44,16 @@
   .env:hover { transform:translateY(-6px) rotate(-2deg); }
   .env.open { background:#fff; color:var(--red); font-size:18px; font-weight:700; border:2px solid var(--red); cursor:default; }
   #lxResult { margin-top:18px; color:var(--red); font-weight:700; min-height:24px; }
+  .cfg { max-width:560px; margin:26px auto 0; background:#fff; border-radius:16px; padding:24px; text-align:left; border:1px solid #f0dcc0; }
+  .cfg h3 { color:var(--ink); margin-bottom:14px; font-family:Georgia,serif; }
+  .cfg label { display:block; font-weight:600; color:var(--ink); font-size:14px; margin-bottom:12px; }
+  .cfg small { font-weight:400; color:#8a6f66; }
+  .cfg textarea, .cfg input:not([type=checkbox]) { width:100%; margin-top:6px; padding:10px; border:1px solid #e6c58f; border-radius:10px; font:inherit; }
+  .cfg .row { display:flex; gap:12px; } .cfg .row label { flex:1; }
+  .cfg .chk { display:flex; gap:8px; align-items:center; font-weight:500; }
+  .cfg .btns { flex-wrap:wrap; margin-top:6px; }
+  .cfgmsg { color:#2e7d32; font-weight:600; min-height:20px; margin-top:10px; }
+  .hint { color:#8a6f66; font-size:13px; line-height:1.5; }
   footer { background:#5e0d10; color:#f1d9b5; text-align:center; padding:22px; font-size:13px; }
   @media (max-width:640px){ nav { display:none; } .box { width:42%; } }
 </style>
@@ -104,6 +114,28 @@
   <p class="sub">Chọn một bao, xem năm nay may mắn cỡ nào.</p>
   <div class="envelopes" id="envs"></div>
   <div id="lxResult"></div>
+  <div style="margin-top:22px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+    <button class="btn" onclick="buildEnvelopes()">🔄 Bốc lại</button>
+    <button class="btn" style="background:#fff;border:2px solid var(--gold)" onclick="toggleCfg()">⚙️ Tự cài lì xì</button>
+  </div>
+
+  <div id="cfg" class="cfg" hidden>
+    <h3>Cài đặt bao lì xì</h3>
+    <label>Nội dung trong bao <small>(mỗi dòng 1 giải, ví dụ: 50.000đ hoặc Chúc phát tài)</small>
+      <textarea id="cfgPrizes" rows="7"></textarea></label>
+    <div class="row">
+      <label>Chữ trên bao <input id="cfgLabel" maxlength="8"></label>
+      <label>Số bao <input id="cfgCount" type="number" min="1" max="12"></label>
+    </div>
+    <label class="chk"><input id="cfgUnique" type="checkbox"> Mỗi giải chỉ ra 1 lần (không trùng)</label>
+    <div class="row btns">
+      <button class="btn" onclick="saveCfg()">💾 Lưu</button>
+      <button class="btn" style="background:#fff;border:2px solid var(--gold)" onclick="copyShare()">🔗 Copy link chia sẻ</button>
+      <button class="btn" style="background:#eee" onclick="resetCfg()">↺ Mặc định</button>
+    </div>
+    <p id="cfgMsg" class="cfgmsg"></p>
+    <p class="hint">Bấm <b>Lưu</b> để giữ cài đặt trên máy bạn. Muốn người khác bốc theo giải của bạn thì gửi họ <b>link chia sẻ</b>.</p>
+  </div>
 </section>
 
 <footer>Chúc mừng năm mới · Xuân Đinh Mùi 2027 · duykhang-bit</footer>
@@ -142,19 +174,89 @@
     el.textContent = next;
   }
 
-  const prizes = ["10.000đ", "20.000đ", "50.000đ", "100.000đ", "200.000đ", "500.000đ", "Một cái ôm 🤗", "May mắn cả năm 🍀"];
-  const envs = document.getElementById("envs");
-  for (let i = 0; i < 5; i++) {
-    const b = document.createElement("button");
-    b.className = "env"; b.textContent = "福";
-    b.onclick = () => {
-      if (b.classList.contains("open")) return;
-      const p = prizes[Math.floor(Math.random() * prizes.length)];
-      b.classList.add("open"); b.textContent = p;
-      document.getElementById("lxResult").textContent = "Bạn bốc được: " + p;
-    };
-    envs.appendChild(b);
+  // ===== Lì xì: cấu hình do người dùng tự đặt =====
+  // Thứ tự ưu tiên: link chia sẻ (?lx=...) > cài đặt đã lưu trên máy > mặc định
+  const DEFAULT_CFG = {
+    prizes: ["10.000đ", "20.000đ", "50.000đ", "100.000đ", "200.000đ", "500.000đ", "Một cái ôm 🤗", "May mắn cả năm 🍀"],
+    label: "福", count: 5, unique: false
+  };
+  const KEY = "lixi-config";
+  const enc = o => btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+  const dec = s => JSON.parse(decodeURIComponent(escape(atob(s))));
+
+  function clean(c) {
+    const prizes = (Array.isArray(c.prizes) ? c.prizes : []).map(p => String(p).trim()).filter(Boolean).slice(0, 50);
+    const count = Math.min(12, Math.max(1, parseInt(c.count, 10) || 5));
+    return { prizes: prizes.length ? prizes : DEFAULT_CFG.prizes.slice(),
+             label: String(c.label || "").trim().slice(0, 8) || "福", count, unique: !!c.unique };
   }
+  function loadCfg() {
+    const q = new URLSearchParams(location.search).get("lx");
+    if (q) { try { return { cfg: clean(dec(q)), shared: true }; } catch (e) {} }
+    try { const s = localStorage.getItem(KEY); if (s) return { cfg: clean(JSON.parse(s)), shared: false }; } catch (e) {}
+    return { cfg: clean(DEFAULT_CFG), shared: false };
+  }
+  let { cfg, shared } = loadCfg();
+
+  function buildEnvelopes() {
+    const envs = document.getElementById("envs");
+    envs.innerHTML = "";
+    document.getElementById("lxResult").textContent = shared ? "🎁 Bạn đang bốc theo bộ lì xì được chia sẻ." : "";
+    let pool = cfg.prizes.slice();
+    for (let i = 0; i < cfg.count; i++) {
+      const b = document.createElement("button");
+      b.className = "env"; b.textContent = cfg.label;
+      b.onclick = () => {
+        if (b.classList.contains("open")) return;
+        let p;
+        if (cfg.unique) {
+          if (!pool.length) { document.getElementById("lxResult").textContent = "Hết giải rồi, bấm Bốc lại nhé!"; return; }
+          p = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+        } else {
+          p = cfg.prizes[Math.floor(Math.random() * cfg.prizes.length)];
+        }
+        b.classList.add("open"); b.textContent = p;
+        document.getElementById("lxResult").textContent = "Bạn bốc được: " + p;
+      };
+      envs.appendChild(b);
+    }
+  }
+
+  function fillForm() {
+    document.getElementById("cfgPrizes").value = cfg.prizes.join("\n");
+    document.getElementById("cfgLabel").value = cfg.label;
+    document.getElementById("cfgCount").value = cfg.count;
+    document.getElementById("cfgUnique").checked = cfg.unique;
+  }
+  function readForm() {
+    return clean({
+      prizes: document.getElementById("cfgPrizes").value.split("\n"),
+      label: document.getElementById("cfgLabel").value,
+      count: document.getElementById("cfgCount").value,
+      unique: document.getElementById("cfgUnique").checked
+    });
+  }
+  function msg(t) { const m = document.getElementById("cfgMsg"); m.textContent = t; setTimeout(() => m.textContent = "", 3000); }
+  function toggleCfg() { const p = document.getElementById("cfg"); p.hidden = !p.hidden; if (!p.hidden) fillForm(); }
+  function saveCfg() {
+    cfg = readForm(); shared = false;
+    try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {}
+    if (location.search) history.replaceState(null, "", location.pathname + "#lixi");
+    fillForm(); buildEnvelopes(); msg("✅ Đã lưu và áp dụng.");
+  }
+  function resetCfg() {
+    cfg = clean(DEFAULT_CFG); shared = false;
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    fillForm(); buildEnvelopes(); msg("↺ Đã về mặc định.");
+  }
+  function copyShare() {
+    const c = readForm();
+    const url = location.origin + location.pathname + "?lx=" + encodeURIComponent(enc(c)) + "#lixi";
+    const done = () => msg("🔗 Đã copy link. Gửi cho bạn bè để họ bốc theo giải của bạn.");
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, () => prompt("Copy link này:", url));
+    else prompt("Copy link này:", url);
+  }
+  buildEnvelopes();
 </script>
 </body>
 </html>
