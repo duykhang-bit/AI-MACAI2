@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sắp Tết - Xuân Đinh Mùi 2027</title>
+<style>
+  :root { --red:#9b1b1f; --red2:#c0262d; --gold:#f2c46d; --cream:#fffaf2; --ink:#5a1013; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:"Segoe UI",Roboto,Arial,sans-serif; background:var(--cream); color:#3b2a2a; }
+  .topbar { background:#5e0d10; color:var(--gold); text-align:center; font-size:13px; letter-spacing:3px; padding:6px; }
+  header { display:flex; justify-content:space-between; align-items:center; padding:14px 6vw; background:var(--cream); position:sticky; top:0; z-index:5; box-shadow:0 1px 6px rgba(0,0,0,.06); }
+  .brand { display:flex; gap:10px; align-items:center; }
+  .seal { width:40px; height:40px; border-radius:50%; background:var(--red); color:var(--gold); display:grid; place-items:center; font-size:20px; font-weight:700; }
+  .brand b { font-size:20px; color:var(--ink); display:block; } .brand small { color:#9a7b6f; font-size:12px; }
+  nav a { margin-left:24px; color:var(--ink); text-decoration:none; font-weight:600; font-size:14px; }
+  nav a:hover { color:var(--red2); }
+  .hero { background:radial-gradient(circle at 50% 20%, var(--red2), var(--red) 60%, #6e1014); color:#fff; text-align:center; padding:90px 20px 70px; position:relative; overflow:hidden; }
+  .hero .eyebrow { color:var(--gold); letter-spacing:3px; font-size:13px; font-weight:700; }
+  .hero h1 { font-family:Georgia,"Times New Roman",serif; font-size:clamp(40px,7vw,76px); margin:14px 0; }
+  .hero h1 em { color:var(--gold); font-weight:400; }
+  .hero p { max-width:520px; margin:0 auto 26px; opacity:.9; line-height:1.6; }
+  .btn { background:var(--gold); color:var(--ink); border:none; border-radius:999px; padding:12px 26px; font-weight:700; cursor:pointer; text-decoration:none; display:inline-block; }
+  .btn:hover { filter:brightness(1.05); }
+  .lantern { position:absolute; width:34px; height:46px; border-radius:45%; background:repeating-linear-gradient(90deg,#e5484d 0 6px,#f6a623 6px 9px); top:30px; animation:swing 3s ease-in-out infinite; transform-origin:top; }
+  .lantern.l { left:18%; } .lantern.r { right:16%; top:50px; animation-delay:1.2s; }
+  .flower { position:absolute; font-size:110px; color:rgba(242,196,109,.35); }
+  .flower.a { left:4%; bottom:40px; } .flower.b { right:5%; bottom:10px; }
+  @keyframes swing { 0%,100%{transform:rotate(-6deg)} 50%{transform:rotate(6deg)} }
+  section { padding:70px 6vw; text-align:center; }
+  section .eyebrow { color:#c48a2c; letter-spacing:3px; font-size:13px; font-weight:700; }
+  section h2 { font-family:Georgia,serif; color:var(--ink); font-size:clamp(28px,4vw,42px); margin:10px 0 8px; }
+  section > p.sub { color:#8a6f66; margin-bottom:34px; }
+  .count { display:flex; justify-content:center; gap:18px; flex-wrap:wrap; }
+  .box { background:#fff; border:1px solid #f0dcc0; border-radius:16px; width:130px; padding:22px 0; box-shadow:0 6px 18px rgba(155,27,31,.08); }
+  .box b { display:block; font-size:44px; color:var(--red); font-family:Georgia,serif; }
+  .box span { color:#8a6f66; font-size:13px; text-transform:uppercase; letter-spacing:2px; }
+  .cal { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; max-width:900px; margin:0 auto; }
+  .day { background:#fff; border-radius:14px; padding:18px; border-top:4px solid var(--red); text-align:left; }
+  .day b { color:var(--red); font-size:18px; } .day div { color:#8a6f66; font-size:13px; margin-top:4px; }
+  .wish { max-width:640px; margin:0 auto 22px; background:#fff; border-radius:16px; padding:30px; font-family:Georgia,serif; font-size:22px; color:var(--ink); min-height:120px; display:grid; place-items:center; border:1px dashed #e6c58f; }
+  .envelopes { display:flex; justify-content:center; gap:18px; flex-wrap:wrap; }
+  .env { width:110px; height:150px; border-radius:12px; background:linear-gradient(var(--red2),var(--red)); color:var(--gold); display:grid; place-items:center; font-size:28px; cursor:pointer; transition:transform .2s; border:none; }
+  .env:hover { transform:translateY(-6px) rotate(-2deg); }
+  .env.open { background:#fff; color:var(--red); font-size:18px; font-weight:700; border:2px solid var(--red); cursor:default; }
+  #lxResult { margin-top:18px; color:var(--red); font-weight:700; min-height:24px; }
+  footer { background:#5e0d10; color:#f1d9b5; text-align:center; padding:22px; font-size:13px; }
+  @media (max-width:640px){ nav { display:none; } .box { width:42%; } }
+</style>
+</head>
+<body>
+<div class="topbar">✦ XUÂN ĐINH MÙI 2027 ✦</div>
+<header>
+  <div class="brand"><div class="seal">春</div><div><b>Sắp Tết</b><small>Một chút xuân, một chút thương</small></div></div>
+  <nav><a href="#countdown">Đếm ngược</a><a href="#calendar">Lịch âm</a><a href="#wishes">Lời chúc</a><a href="#lixi">Lì xì</a></nav>
+</header>
+
+<div class="hero">
+  <div class="lantern l"></div><div class="lantern r"></div>
+  <div class="flower a">✿</div><div class="flower b">✿</div>
+  <div class="eyebrow">TẾT NGUYÊN ĐÁN · ĐINH MÙI</div>
+  <h1>Tết là để <em>trở về</em></h1>
+  <p>Gói chút bình yên, trao nhau lời chúc, đón một năm mới thật nhiều điều lành.</p>
+  <a class="btn" href="#countdown">Đếm ngược đến Tết ↓</a>
+  <p style="margin-top:22px;font-size:13px;opacity:.85">🧧 Mùng 1 Tết · Thứ Bảy, 06/02/2027</p>
+</div>
+
+<section id="countdown">
+  <div class="eyebrow">CHỜ XUÂN GÕ CỬA</div>
+  <h2 id="cdTitle">Còn bao lâu nữa đến Tết?</h2>
+  <p class="sub">Mỗi ngày trôi qua, mùa đoàn viên lại gần thêm một chút.</p>
+  <div class="count">
+    <div class="box"><b id="d">0</b><span>Ngày</span></div>
+    <div class="box"><b id="h">0</b><span>Giờ</span></div>
+    <div class="box"><b id="m">0</b><span>Phút</span></div>
+    <div class="box"><b id="s">0</b><span>Giây</span></div>
+  </div>
+</section>
+
+<section id="calendar" style="background:#fff4e6">
+  <div class="eyebrow">LỊCH ÂM</div>
+  <h2>Những ngày Tết</h2>
+  <p class="sub">Năm Đinh Mùi 2027</p>
+  <div class="cal">
+    <div class="day"><b>23 tháng Chạp</b><div>Thứ Bảy, 30/01/2027 · Ông Công Ông Táo</div></div>
+    <div class="day"><b>30 Tết</b><div>Thứ Sáu, 05/02/2027 · Giao thừa</div></div>
+    <div class="day"><b>Mùng 1</b><div>Thứ Bảy, 06/02/2027</div></div>
+    <div class="day"><b>Mùng 2</b><div>Chủ Nhật, 07/02/2027</div></div>
+    <div class="day"><b>Mùng 3</b><div>Thứ Hai, 08/02/2027</div></div>
+  </div>
+</section>
+
+<section id="wishes">
+  <div class="eyebrow">LỜI CHÚC</div>
+  <h2>Gửi một lời chúc</h2>
+  <p class="sub">Bấm để nhận một lời chúc ngẫu nhiên.</p>
+  <div class="wish" id="wish">An khang thịnh vượng, vạn sự như ý.</div>
+  <button class="btn" onclick="newWish()">Chúc thêm câu nữa ✨</button>
+</section>
+
+<section id="lixi" style="background:#fff4e6">
+  <div class="eyebrow">LÌ XÌ</div>
+  <h2>Bốc một bao lì xì</h2>
+  <p class="sub">Chọn một bao, xem năm nay may mắn cỡ nào.</p>
+  <div class="envelopes" id="envs"></div>
+  <div id="lxResult"></div>
+</section>
+
+<footer>Chúc mừng năm mới · Xuân Đinh Mùi 2027 · duykhang-bit</footer>
+
+<script>
+  // Mùng 1 Tết Đinh Mùi: 06/02/2027 00:00 giờ Việt Nam (UTC+7)
+  const TET = new Date("2027-02-06T00:00:00+07:00");
+  const pad = n => String(n).padStart(2, "0");
+  function tick() {
+    let ms = TET - new Date();
+    if (ms <= 0) {
+      document.getElementById("cdTitle").textContent = "Chúc mừng năm mới! 🎉";
+      ["d","h","m","s"].forEach(id => document.getElementById(id).textContent = "00");
+      return;
+    }
+    const s = Math.floor(ms / 1000);
+    document.getElementById("d").textContent = Math.floor(s / 86400);
+    document.getElementById("h").textContent = pad(Math.floor(s % 86400 / 3600));
+    document.getElementById("m").textContent = pad(Math.floor(s % 3600 / 60));
+    document.getElementById("s").textContent = pad(s % 60);
+  }
+  tick(); setInterval(tick, 1000);
+
+  const wishes = [
+    "An khang thịnh vượng, vạn sự như ý.",
+    "Năm mới tiền vô như nước, tiền ra nhỏ giọt.",
+    "Chúc cả nhà sức khỏe dồi dào, sum vầy đầm ấm.",
+    "Code chạy một lần là pass, bug tự biến mất.",
+    "Công việc hanh thông, lương thưởng tăng vọt.",
+    "Tết này bình yên, năm sau rực rỡ.",
+    "Cầu được ước thấy, mọi điều như mong."
+  ];
+  function newWish() {
+    const el = document.getElementById("wish");
+    let next; do { next = wishes[Math.floor(Math.random() * wishes.length)]; } while (next === el.textContent);
+    el.textContent = next;
+  }
+
+  const prizes = ["10.000đ", "20.000đ", "50.000đ", "100.000đ", "200.000đ", "500.000đ", "Một cái ôm 🤗", "May mắn cả năm 🍀"];
+  const envs = document.getElementById("envs");
+  for (let i = 0; i < 5; i++) {
+    const b = document.createElement("button");
+    b.className = "env"; b.textContent = "福";
+    b.onclick = () => {
+      if (b.classList.contains("open")) return;
+      const p = prizes[Math.floor(Math.random() * prizes.length)];
+      b.classList.add("open"); b.textContent = p;
+      document.getElementById("lxResult").textContent = "Bạn bốc được: " + p;
+    };
+    envs.appendChild(b);
+  }
+</script>
+</body>
+</html>
