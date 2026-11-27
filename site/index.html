@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sắp Tết - Xuân Đinh Mùi 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400&subset=vietnamese&display=swap" rel="stylesheet">
+<style>
+  :root { --serif:"Noto Serif","Times New Roman",serif; --red:#9b1b1f; --red2:#c0262d; --gold:#f2c46d; --cream:#fffaf2; --ink:#5a1013; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:"Segoe UI",Roboto,Arial,sans-serif; background:var(--cream); color:#3b2a2a; }
+  .topbar { background:#5e0d10; color:var(--gold); text-align:center; font-size:13px; letter-spacing:3px; padding:6px; }
+  header { display:flex; justify-content:space-between; align-items:center; padding:14px 6vw; background:var(--cream); position:sticky; top:0; z-index:5; box-shadow:0 1px 6px rgba(0,0,0,.06); }
+  .brand { display:flex; gap:10px; align-items:center; }
+  .seal { width:40px; height:40px; border-radius:50%; background:var(--red); color:var(--gold); display:grid; place-items:center; font-size:20px; font-weight:700; }
+  .brand b { font-size:20px; color:var(--ink); display:block; } .brand small { color:#9a7b6f; font-size:12px; }
+  nav a { margin-left:24px; color:var(--ink); text-decoration:none; font-weight:600; font-size:14px; }
+  nav a:hover { color:var(--red2); }
+  .hero { background:radial-gradient(circle at 50% 20%, var(--red2), var(--red) 60%, #6e1014); color:#fff; text-align:center; padding:90px 20px 70px; position:relative; overflow:hidden; }
+  .hero .eyebrow { color:var(--gold); letter-spacing:3px; font-size:13px; font-weight:700; }
+  .hero h1 { font-family:var(--serif); font-size:clamp(40px,7vw,76px); margin:14px 0; }
+  .hero h1 em { color:var(--gold); font-weight:400; }
+  .hero p { max-width:520px; margin:0 auto 26px; opacity:.9; line-height:1.6; }
+  .btn { background:var(--gold); color:var(--ink); border:none; border-radius:999px; padding:12px 26px; font-weight:700; cursor:pointer; text-decoration:none; display:inline-block; }
+  .btn:hover { filter:brightness(1.05); }
+  .lantern { position:absolute; width:34px; height:46px; border-radius:45%; background:repeating-linear-gradient(90deg,#e5484d 0 6px,#f6a623 6px 9px); top:30px; animation:swing 3s ease-in-out infinite; transform-origin:top; }
+  .lantern.l { left:18%; } .lantern.r { right:16%; top:50px; animation-delay:1.2s; }
+  .flower { position:absolute; font-size:110px; color:rgba(242,196,109,.35); }
+  .flower.a { left:4%; bottom:40px; } .flower.b { right:5%; bottom:10px; }
+  @keyframes swing { 0%,100%{transform:rotate(-6deg)} 50%{transform:rotate(6deg)} }
+  section { padding:70px 6vw; text-align:center; }
+  section .eyebrow { color:#c48a2c; letter-spacing:3px; font-size:13px; font-weight:700; }
+  section h2 { font-family:var(--serif); color:var(--ink); font-size:clamp(28px,4vw,42px); margin:10px 0 8px; }
+  section > p.sub { color:#8a6f66; margin-bottom:34px; }
+  .count { display:flex; justify-content:center; gap:18px; flex-wrap:wrap; }
+  .box { background:#fff; border:1px solid #f0dcc0; border-radius:16px; width:130px; padding:22px 0; box-shadow:0 6px 18px rgba(155,27,31,.08); }
+  .box b { display:block; font-size:44px; color:var(--red); font-family:var(--serif); }
+  .box span { color:#8a6f66; font-size:13px; text-transform:uppercase; letter-spacing:2px; }
+  .cal { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; max-width:900px; margin:0 auto; }
+  .day { background:#fff; border-radius:14px; padding:18px; border-top:4px solid var(--red); text-align:left; }
+  .day b { color:var(--red); font-size:18px; } .day div { color:#8a6f66; font-size:13px; margin-top:4px; }
+  .wish { max-width:640px; margin:0 auto 22px; background:#fff; border-radius:16px; padding:30px; font-family:var(--serif); font-size:22px; color:var(--ink); min-height:120px; display:grid; place-items:center; border:1px dashed #e6c58f; }
+  .envelopes { display:flex; justify-content:center; gap:18px; flex-wrap:wrap; }
+  .env { width:110px; height:150px; border-radius:12px; background:linear-gradient(var(--red2),var(--red)); color:var(--gold); display:grid; place-items:center; font-size:28px; cursor:pointer; transition:transform .2s; border:none; }
+  .env:hover { transform:translateY(-6px) rotate(-2deg); }
+  .env.open { background:#fff; color:var(--red); font-size:18px; font-weight:700; border:2px solid var(--red); cursor:default; }
+  #lxResult { margin-top:18px; color:var(--red); font-weight:700; min-height:24px; }
+  .cfgwrap { position:fixed; inset:0; background:rgba(40,8,10,.55); z-index:50; display:grid; place-items:center; padding:16px; }
+  .cfgwrap[hidden] { display:none; }
+  .cfg { position:relative; width:100%; max-width:560px; max-height:92vh; overflow:auto; background:#fff; border-radius:16px; padding:24px; text-align:left; border:1px solid #f0dcc0; box-shadow:0 20px 50px rgba(0,0,0,.3); }
+  .cfgx { position:absolute; top:12px; right:14px; border:none; background:none; font-size:20px; cursor:pointer; color:#8a6f66; }
+  .seal { cursor:default; user-select:none; -webkit-tap-highlight-color:transparent; }
+  .cfg h3 { color:var(--ink); margin-bottom:14px; font-family:var(--serif); }
+  .cfg label { display:block; font-weight:600; color:var(--ink); font-size:14px; margin-bottom:12px; }
+  .cfg small { font-weight:400; color:#8a6f66; }
+  .cfg textarea, .cfg input:not([type=checkbox]) { width:100%; margin-top:6px; padding:10px; border:1px solid #e6c58f; border-radius:10px; font:inherit; }
+  .cfg .row { display:flex; gap:12px; } .cfg .row label { flex:1; }
+  .cfg .chk { display:flex; gap:8px; align-items:center; font-weight:500; }
+  .cfg .btns { flex-wrap:wrap; margin-top:6px; }
+  .cfgmsg { color:#2e7d32; font-weight:600; min-height:20px; margin-top:10px; }
+  .hint { color:#8a6f66; font-size:13px; line-height:1.5; }
+  .gstat { color:#8a6f66; font-weight:600; margin-bottom:18px; }
+  .board { display:grid; grid-template-columns:repeat(4,80px); gap:12px; justify-content:center; margin:0 auto 16px; }
+  .card { width:80px; height:80px; border-radius:12px; border:none; background:linear-gradient(var(--red2),var(--red)); color:var(--gold); font-size:30px; cursor:pointer; transition:transform .15s; }
+  .card:hover { transform:translateY(-3px); }
+  .card.flip, .card.done { background:#fff; border:2px solid var(--gold); }
+  .card.done { opacity:.55; cursor:default; transform:none; }
+  #gMsg { color:var(--red); font-weight:700; min-height:24px; margin-bottom:14px; }
+  .luckybox { max-width:640px; margin:0 auto; background:#fff; border:1px solid #f0dcc0; border-radius:20px; padding:36px 24px; box-shadow:0 6px 18px rgba(155,27,31,.08); }
+  .luckybox .lbl { color:#c48a2c; letter-spacing:3px; font-size:12px; font-weight:700; }
+  .luckynum { font-family:var(--serif); font-size:clamp(56px,10vw,96px); color:var(--red); font-weight:700; margin:10px 0; }
+  .luckynum.set { font-size:clamp(26px,5vw,40px); letter-spacing:2px; }
+  #luckyText { color:var(--ink); font-weight:600; margin-bottom:20px; min-height:22px; }
+  .btn.ghost { background:#fff; border:2px solid var(--gold); }
+  .note { color:#8a6f66; font-size:12px; margin-top:16px; }
+  footer { background:#5e0d10; color:#f1d9b5; text-align:center; padding:22px; font-size:13px; }
+  @media (max-width:640px){ nav { display:none; } .box { width:42%; } .board { grid-template-columns:repeat(4,64px); } .card { width:64px; height:64px; font-size:24px; } }
+</style>
+</head>
+<body>
+<div class="topbar">✦ XUÂN ĐINH MÙI 2027 ✦</div>
+<header>
+  <div class="brand"><div class="seal" id="seal">春</div><div><b>Sắp Tết</b><small>Một chút xuân, một chút thương</small></div></div>
+  <nav><a href="#countdown">Đếm ngược</a><a href="#calendar">Lịch âm</a><a href="#wishes">Lời chúc</a><a href="#lixi">Lì xì</a><a href="#game">Trò chơi</a><a href="#lucky">Số may mắn</a></nav>
+</header>
+
+<div class="hero">
+  <div class="lantern l"></div><div class="lantern r"></div>
+  <div class="flower a">✿</div><div class="flower b">✿</div>
+  <div class="eyebrow">TẾT NGUYÊN ĐÁN · ĐINH MÙI</div>
+  <h1>Tết là để <em>trở về</em></h1>
+  <p>Gói chút bình yên, trao nhau lời chúc, đón một năm mới thật nhiều điều lành.</p>
+  <a class="btn" href="#countdown">Đếm ngược đến Tết ↓</a>
+  <p style="margin-top:22px;font-size:13px;opacity:.85">🧧 Mùng 1 Tết · Thứ Bảy, 06/02/2027</p>
+</div>
+
+<section id="countdown">
+  <div class="eyebrow">CHỜ XUÂN GÕ CỬA</div>
+  <h2 id="cdTitle">Còn bao lâu nữa đến Tết?</h2>
+  <p class="sub">Mỗi ngày trôi qua, mùa đoàn viên lại gần thêm một chút.</p>
+  <div class="count">
+    <div class="box"><b id="d">0</b><span>Ngày</span></div>
+    <div class="box"><b id="h">0</b><span>Giờ</span></div>
+    <div class="box"><b id="m">0</b><span>Phút</span></div>
+    <div class="box"><b id="s">0</b><span>Giây</span></div>
+  </div>
+</section>
+
+<section id="calendar" style="background:#fff4e6">
+  <div class="eyebrow">LỊCH ÂM</div>
+  <h2>Những ngày Tết</h2>
+  <p class="sub">Năm Đinh Mùi 2027</p>
+  <div class="cal">
+    <div class="day"><b>23 tháng Chạp</b><div>Thứ Bảy, 30/01/2027 · Ông Công Ông Táo</div></div>
+    <div class="day"><b>30 Tết</b><div>Thứ Sáu, 05/02/2027 · Giao thừa</div></div>
+    <div class="day"><b>Mùng 1</b><div>Thứ Bảy, 06/02/2027</div></div>
+    <div class="day"><b>Mùng 2</b><div>Chủ Nhật, 07/02/2027</div></div>
+    <div class="day"><b>Mùng 3</b><div>Thứ Hai, 08/02/2027</div></div>
+  </div>
+</section>
+
+<section id="wishes">
+  <div class="eyebrow">LỜI CHÚC</div>
+  <h2>Gửi một lời chúc</h2>
+  <p class="sub">Bấm để nhận một lời chúc ngẫu nhiên.</p>
+  <div class="wish" id="wish">An khang thịnh vượng, vạn sự như ý.</div>
+  <button class="btn" onclick="newWish()">Chúc thêm câu nữa ✨</button>
+</section>
+
+<section id="lixi" style="background:#fff4e6">
+  <div class="eyebrow">LÌ XÌ</div>
+  <h2>Bốc một bao lì xì</h2>
+  <p class="sub">Chọn một bao, xem năm nay may mắn cỡ nào.</p>
+  <div class="envelopes" id="envs"></div>
+  <div id="lxResult"></div>
+  <div style="margin-top:22px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+    <button class="btn" onclick="buildEnvelopes()">🔄 Bốc lại</button>
+  </div>
+</section>
+
+<section id="game">
+  <div class="eyebrow">TRÒ CHƠI</div>
+  <h2>Lật thẻ đón xuân</h2>
+  <p class="sub">Lật 2 thẻ giống nhau để ghép đôi. Ghép hết 8 cặp với ít lượt nhất.</p>
+  <div class="gstat">Lượt: <span id="gMoves">0</span> · Thời gian: <span id="gTime">0</span> giây</div>
+  <div class="board" id="gBoard"></div>
+  <div id="gMsg"></div>
+  <button class="btn" onclick="newGame()">🔄 Chơi lại</button>
+</section>
+
+<section id="lucky" style="background:#fff4e6">
+  <div class="eyebrow">LỘC XUÂN NGẪU NHIÊN</div>
+  <h2>Con số may mắn đầu năm ✨</h2>
+  <p class="sub">Bấm nhận một con số ngẫu nhiên để lấy hên đầu xuân. Đây chỉ là trò vui, không phải dự đoán xổ số hay gợi ý cá cược.</p>
+  <div class="luckybox">
+    <div class="lbl">CON SỐ LẤY HÊN CỦA BẠN</div>
+    <div class="luckynum" id="luckyNum">??</div>
+    <div id="luckyText">Mời bạn nhận lộc xuân từ Thần Tài!</div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="btn" onclick="luckyOne()">✨ Xin số may mắn</button>
+      <button class="btn ghost" onclick="luckySet()">🎟 Tạo bộ số ngẫu nhiên 6/55</button>
+    </div>
+    <p class="note">Các số được tạo hoàn toàn ngẫu nhiên chỉ để giải trí.</p>
+  </div>
+</section>
+
+<div id="cfgWrap" class="cfgwrap" hidden onclick="if(event.target===this)closeCfg()">
+  <div id="cfg" class="cfg">
+    <button class="cfgx" onclick="closeCfg()" aria-label="Đóng">✕</button>
+    <h3>Cài đặt bao lì xì</h3>
+    <label>Nội dung trong bao <small>(mỗi dòng 1 giải, ví dụ: 50.000đ hoặc Chúc phát tài)</small>
+      <textarea id="cfgPrizes" rows="7"></textarea></label>
+    <div class="row">
+      <label>Chữ trên bao <input id="cfgLabel" maxlength="8"></label>
+      <label>Số bao <input id="cfgCount" type="number" min="1" max="12"></label>
+    </div>
+    <label class="chk"><input id="cfgUnique" type="checkbox"> Mỗi giải chỉ ra 1 lần (không trùng)</label>
+    <div class="row btns">
+      <button class="btn" onclick="saveCfg()">💾 Lưu</button>
+      <button class="btn" style="background:#fff;border:2px solid var(--gold)" onclick="copyShare()">🔗 Copy link chia sẻ</button>
+      <button class="btn" style="background:#eee" onclick="resetCfg()">↺ Mặc định</button>
+    </div>
+    <p id="cfgMsg" class="cfgmsg"></p>
+    <p class="hint">Bấm <b>Lưu</b> để giữ cài đặt trên máy bạn. Muốn người khác bốc theo giải của bạn thì gửi họ <b>link chia sẻ</b>.</p>
+  </div>
+</div>
+
+<footer>Chúc mừng năm mới · Xuân Đinh Mùi 2027 · duykhang-bit</footer>
+
+<script>
+  // Mùng 1 Tết Đinh Mùi: 06/02/2027 00:00 giờ Việt Nam (UTC+7)
+  const TET = new Date("2027-02-06T00:00:00+07:00");
+  const pad = n => String(n).padStart(2, "0");
+  function tick() {
+    let ms = TET - new Date();
+    if (ms <= 0) {
+      document.getElementById("cdTitle").textContent = "Chúc mừng năm mới! 🎉";
+      ["d","h","m","s"].forEach(id => document.getElementById(id).textContent = "00");
+      return;
+    }
+    const s = Math.floor(ms / 1000);
+    document.getElementById("d").textContent = Math.floor(s / 86400);
+    document.getElementById("h").textContent = pad(Math.floor(s % 86400 / 3600));
+    document.getElementById("m").textContent = pad(Math.floor(s % 3600 / 60));
+    document.getElementById("s").textContent = pad(s % 60);
+  }
+  tick(); setInterval(tick, 1000);
+
+  const wishes = [
+    "An khang thịnh vượng, vạn sự như ý.",
+    "Năm mới tiền vô như nước, tiền ra nhỏ giọt.",
+    "Chúc cả nhà sức khỏe dồi dào, sum vầy đầm ấm.",
+    "Code chạy một lần là pass, bug tự biến mất.",
+    "Công việc hanh thông, lương thưởng tăng vọt.",
+    "Tết này bình yên, năm sau rực rỡ.",
+    "Cầu được ước thấy, mọi điều như mong."
+  ];
+  function newWish() {
+    const el = document.getElementById("wish");
+    let next; do { next = wishes[Math.floor(Math.random() * wishes.length)]; } while (next === el.textContent);
+    el.textContent = next;
+  }
+
+  // ===== Lì xì: cấu hình do người dùng tự đặt =====
+  // Thứ tự ưu tiên: link chia sẻ (?lx=...) > cài đặt đã lưu trên máy > mặc định
+  const DEFAULT_CFG = {
+    prizes: ["10.000đ", "20.000đ", "50.000đ", "100.000đ", "200.000đ", "500.000đ", "Một cái ôm 🤗", "May mắn cả năm 🍀"],
+    label: "福", count: 5, unique: false
+  };
+  const KEY = "lixi-config";
+  const enc = o => btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+  const dec = s => JSON.parse(decodeURIComponent(escape(atob(s))));
+
+  function clean(c) {
+    const prizes = (Array.isArray(c.prizes) ? c.prizes : []).map(p => String(p).trim()).filter(Boolean).slice(0, 50);
+    const count = Math.min(12, Math.max(1, parseInt(c.count, 10) || 5));
+    return { prizes: prizes.length ? prizes : DEFAULT_CFG.prizes.slice(),
+             label: String(c.label || "").trim().slice(0, 8) || "福", count, unique: !!c.unique };
+  }
+  function loadCfg() {
+    const q = new URLSearchParams(location.search).get("lx");
+    if (q) { try { return { cfg: clean(dec(q)), shared: true }; } catch (e) {} }
+    try { const s = localStorage.getItem(KEY); if (s) return { cfg: clean(JSON.parse(s)), shared: false }; } catch (e) {}
+    return { cfg: clean(DEFAULT_CFG), shared: false };
+  }
+  let { cfg, shared } = loadCfg();
+
+  function buildEnvelopes() {
+    const envs = document.getElementById("envs");
+    envs.innerHTML = "";
+    document.getElementById("lxResult").textContent = "";
+    let pool = cfg.prizes.slice();
+    for (let i = 0; i < cfg.count; i++) {
+      const b = document.createElement("button");
+      b.className = "env"; b.textContent = cfg.label;
+      b.onclick = () => {
+        if (b.classList.contains("open")) return;
+        let p;
+        if (cfg.unique) {
+          if (!pool.length) { document.getElementById("lxResult").textContent = "Hết giải rồi, bấm Bốc lại nhé!"; return; }
+          p = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+        } else {
+          p = cfg.prizes[Math.floor(Math.random() * cfg.prizes.length)];
+        }
+        b.classList.add("open"); b.textContent = p;
+        document.getElementById("lxResult").textContent = "Bạn bốc được: " + p;
+      };
+      envs.appendChild(b);
+    }
+  }
+
+  function fillForm() {
+    document.getElementById("cfgPrizes").value = cfg.prizes.join("\n");
+    document.getElementById("cfgLabel").value = cfg.label;
+    document.getElementById("cfgCount").value = cfg.count;
+    document.getElementById("cfgUnique").checked = cfg.unique;
+  }
+  function readForm() {
+    return clean({
+      prizes: document.getElementById("cfgPrizes").value.split("\n"),
+      label: document.getElementById("cfgLabel").value,
+      count: document.getElementById("cfgCount").value,
+      unique: document.getElementById("cfgUnique").checked
+    });
+  }
+  function msg(t) { const m = document.getElementById("cfgMsg"); m.textContent = t; setTimeout(() => m.textContent = "", 3000); }
+  // Lối vào bí mật: bấm logo 春 5 lần liên tiếp (trong 3 giây) để mở cài đặt
+  function openCfg() { fillForm(); document.getElementById("cfgWrap").hidden = false; }
+  function closeCfg() { document.getElementById("cfgWrap").hidden = true; }
+  let taps = 0, tapTimer = null;
+  document.getElementById("seal").addEventListener("click", () => {
+    taps++;
+    clearTimeout(tapTimer);
+    tapTimer = setTimeout(() => taps = 0, 3000);
+    if (taps >= 5) { taps = 0; openCfg(); }
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeCfg(); });
+  function saveCfg() {
+    cfg = readForm(); shared = false;
+    try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {}
+    if (location.search) history.replaceState(null, "", location.pathname + "#lixi");
+    fillForm(); buildEnvelopes(); msg("✅ Đã lưu và áp dụng.");
+  }
+  function resetCfg() {
+    cfg = clean(DEFAULT_CFG); shared = false;
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    fillForm(); buildEnvelopes(); msg("↺ Đã về mặc định.");
+  }
+  function copyShare() {
+    const c = readForm();
+    const url = location.origin + location.pathname + "?lx=" + encodeURIComponent(enc(c)) + "#lixi";
+    const done = () => msg("🔗 Đã copy link. Gửi cho bạn bè để họ bốc theo giải của bạn.");
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, () => prompt("Copy link này:", url));
+    else prompt("Copy link này:", url);
+  }
+  buildEnvelopes();
+
+  // ===== Trò chơi: lật thẻ ghép đôi =====
+  const ICONS = ["🧧", "🏮", "🌸", "🍊", "🎆", "🐐", "🍉", "🎋"];
+  const BACK = "春";
+  let first = null, lock = false, moves = 0, matched = 0, startT = null, gTimer = null;
+  function shuffle(a) {
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+  function gStat() {
+    document.getElementById("gMoves").textContent = moves;
+    document.getElementById("gTime").textContent = startT ? Math.floor((Date.now() - startT) / 1000) : 0;
+  }
+  function newGame() {
+    clearInterval(gTimer); gTimer = null; startT = null;
+    first = null; lock = false; moves = 0; matched = 0;
+    document.getElementById("gMsg").textContent = "";
+    const board = document.getElementById("gBoard");
+    board.innerHTML = "";
+    shuffle(ICONS.concat(ICONS)).forEach(icon => {
+      const c = document.createElement("button");
+      c.className = "card"; c.textContent = BACK; c.dataset.icon = icon;
+      c.onclick = () => flip(c);
+      board.appendChild(c);
+    });
+    gStat();
+  }
+  function flip(c) {
+    if (lock || c.classList.contains("flip") || c.classList.contains("done")) return;
+    if (!startT) { startT = Date.now(); gTimer = setInterval(gStat, 1000); }
+    c.classList.add("flip"); c.textContent = c.dataset.icon;
+    if (!first) { first = c; return; }
+    moves++; gStat();
+    if (first.dataset.icon === c.dataset.icon) {
+      first.classList.add("done"); c.classList.add("done");
+      first = null; matched++;
+      if (matched === ICONS.length) {
+        clearInterval(gTimer); gStat();
+        document.getElementById("gMsg").textContent =
+          "🎉 Ghép xong 8 cặp trong " + moves + " lượt, " + Math.floor((Date.now() - startT) / 1000) + " giây!";
+      }
+    } else {
+      lock = true;
+      const a = first; first = null;
+      setTimeout(() => {
+        [a, c].forEach(x => { x.classList.remove("flip"); x.textContent = BACK; });
+        lock = false;
+      }, 700);
+    }
+  }
+  newGame();
+
+  // ===== Số may mắn (chỉ để giải trí) =====
+  const LUCKY_MSGS = [
+    "Thần Tài gõ cửa, lộc vào đầy nhà!",
+    "Số này mang hên cả năm đó nha.",
+    "Năm mới phát tài, phát lộc, phát cả sức khỏe.",
+    "Giữ số này làm bùa may mắn đầu xuân.",
+    "Một năm hanh thông, mọi việc thuận buồm xuôi gió."
+  ];
+  function luckyOne() {
+    const el = document.getElementById("luckyNum");
+    el.classList.remove("set");
+    el.textContent = pad(Math.floor(Math.random() * 100));
+    document.getElementById("luckyText").textContent = LUCKY_MSGS[Math.floor(Math.random() * LUCKY_MSGS.length)];
+  }
+  function luckySet() {
+    const s = new Set();
+    while (s.size < 6) s.add(1 + Math.floor(Math.random() * 55));
+    const el = document.getElementById("luckyNum");
+    el.classList.add("set");
+    el.textContent = [...s].sort((a, b) => a - b).map(pad).join(" · ");
+    document.getElementById("luckyText").textContent = "Bộ số ngẫu nhiên của bạn, chỉ để vui thôi nhé!";
+  }
+</script>
+</body>
+</html>
