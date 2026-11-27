@@ -68,6 +68,26 @@
   .card.flip, .card.done { background:#fff; border:2px solid var(--gold); }
   .card.done { opacity:.55; cursor:default; transform:none; }
   #gMsg { color:var(--red); font-weight:700; min-height:24px; margin-bottom:14px; }
+  .tabs { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:24px; }
+  .tab { border:2px solid var(--gold); background:#fff; color:var(--ink); border-radius:999px; padding:9px 18px; font-weight:700; cursor:pointer; font:inherit; font-weight:700; }
+  .tab.active { background:var(--red); color:var(--gold); border-color:var(--red); }
+  .panel[hidden] { display:none; }
+  .bcboard { display:grid; grid-template-columns:repeat(3,120px); gap:12px; justify-content:center; margin:0 auto 18px; }
+  .bccell { position:relative; height:110px; border-radius:14px; border:2px solid #f0dcc0; background:#fff; cursor:pointer; font:inherit; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; transition:transform .15s; }
+  .bccell:hover { transform:translateY(-3px); border-color:var(--gold); }
+  .bccell .ic { font-size:40px; } .bccell .nm { font-weight:700; color:var(--ink); font-size:14px; }
+  .bccell .bet { position:absolute; top:6px; right:8px; background:var(--red); color:var(--gold); border-radius:999px; font-size:12px; font-weight:700; padding:2px 8px; }
+  .bccell.win { border-color:#2e7d32; box-shadow:0 0 0 3px rgba(46,125,50,.25); }
+  .dice { display:flex; gap:12px; justify-content:center; margin-bottom:14px; }
+  .dice span { width:70px; height:70px; border-radius:14px; background:#fff; border:2px solid var(--red); display:grid; place-items:center; font-size:38px; }
+  .dice.rolling span { animation:shake .12s linear infinite; }
+  @keyframes shake { 0%{transform:rotate(-12deg)} 50%{transform:rotate(12deg)} 100%{transform:rotate(-12deg)} }
+  #bcMsg, #gsMsg, #whMsg { color:var(--red); font-weight:700; min-height:24px; margin-bottom:14px; }
+  .gsinput { width:140px; padding:11px 14px; border:2px solid #e6c58f; border-radius:999px; font:inherit; text-align:center; }
+  .wheelwrap { position:relative; width:300px; height:300px; margin:0 auto 18px; }
+  .pointer { position:absolute; top:-14px; left:50%; transform:translateX(-50%); color:var(--red); font-size:30px; z-index:2; }
+  .wheel { width:100%; height:100%; border-radius:50%; border:6px solid var(--gold); box-shadow:0 6px 18px rgba(155,27,31,.2); position:relative; transition:transform 4s cubic-bezier(.17,.67,.2,1); }
+  .wheel .seg { position:absolute; left:50%; top:50%; width:50%; transform-origin:0 50%; text-align:right; padding-right:14px; font-size:12px; font-weight:700; color:#fff; margin-top:-8px; }
   .luckybox { max-width:640px; margin:0 auto; background:#fff; border:1px solid #f0dcc0; border-radius:20px; padding:36px 24px; box-shadow:0 6px 18px rgba(155,27,31,.08); }
   .luckybox .lbl { color:#c48a2c; letter-spacing:3px; font-size:12px; font-weight:700; }
   .luckynum { font-family:var(--serif); font-size:clamp(56px,10vw,96px); color:var(--red); font-weight:700; margin:10px 0; }
@@ -76,7 +96,7 @@
   .btn.ghost { background:#fff; border:2px solid var(--gold); }
   .note { color:#8a6f66; font-size:12px; margin-top:16px; }
   footer { background:#5e0d10; color:#f1d9b5; text-align:center; padding:22px; font-size:13px; }
-  @media (max-width:640px){ nav { display:none; } .box { width:42%; } .board { grid-template-columns:repeat(4,64px); } .card { width:64px; height:64px; font-size:24px; } }
+  @media (max-width:640px){ nav { display:none; } .box { width:42%; } .board { grid-template-columns:repeat(4,64px); } .card { width:64px; height:64px; font-size:24px; } .bcboard { grid-template-columns:repeat(3,96px); } .bccell { height:92px; } .wheelwrap { width:260px; height:260px; } }
 </style>
 </head>
 <body>
@@ -142,12 +162,57 @@
 
 <section id="game">
   <div class="eyebrow">TRÒ CHƠI</div>
-  <h2>Lật thẻ đón xuân</h2>
-  <p class="sub">Lật 2 thẻ giống nhau để ghép đôi. Ghép hết 8 cặp với ít lượt nhất.</p>
-  <div class="gstat">Lượt: <span id="gMoves">0</span> · Thời gian: <span id="gTime">0</span> giây</div>
-  <div class="board" id="gBoard"></div>
-  <div id="gMsg"></div>
-  <button class="btn" onclick="newGame()">🔄 Chơi lại</button>
+  <h2>Chơi Tết cho vui</h2>
+  <p class="sub">Chọn một trò bên dưới. Tất cả chỉ để giải trí, không dùng tiền thật.</p>
+  <div class="tabs">
+    <button class="tab active" data-tab="tMemory">🃏 Lật thẻ</button>
+    <button class="tab" data-tab="tBaucua">🎲 Bầu cua</button>
+    <button class="tab" data-tab="tGuess">🔢 Đoán số</button>
+    <button class="tab" data-tab="tWheel">🎡 Vòng quay</button>
+  </div>
+
+  <div class="panel" id="tMemory">
+    <p class="sub">Lật 2 thẻ giống nhau để ghép đôi. Ghép hết 8 cặp với ít lượt nhất.</p>
+    <div class="gstat">Lượt: <span id="gMoves">0</span> · Thời gian: <span id="gTime">0</span> giây</div>
+    <div class="board" id="gBoard"></div>
+    <div id="gMsg"></div>
+    <button class="btn" onclick="newGame()">🔄 Chơi lại</button>
+  </div>
+
+  <div class="panel" id="tBaucua" hidden>
+    <p class="sub">Bấm vào ô để đặt 10 xu (bấm nhiều lần để đặt thêm), rồi bấm Lắc. Ra mấy mặt trúng thì ăn gấp bấy nhiêu lần.</p>
+    <div class="gstat">Xu của bạn: <b id="bcCoins">100</b> · Đang đặt: <b id="bcBetTotal">0</b></div>
+    <div class="bcboard" id="bcBoard"></div>
+    <div class="dice" id="bcDice"><span>❔</span><span>❔</span><span>❔</span></div>
+    <div id="bcMsg"></div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="btn" id="bcRoll" onclick="bcRoll()">🎲 Lắc</button>
+      <button class="btn ghost" onclick="bcClear()">✖ Bỏ cược</button>
+      <button class="btn ghost" onclick="bcReset()">↺ Xin lại 100 xu</button>
+    </div>
+    <p class="note">Xu ảo, lưu trên máy bạn. Không đổi được ra tiền.</p>
+  </div>
+
+  <div class="panel" id="tGuess" hidden>
+    <p class="sub">Thần Tài đang nghĩ một số từ 1 đến 100. Đoán xem là số mấy.</p>
+    <div class="gstat">Số lần đoán: <span id="gsTries">0</span> · Kỷ lục: <span id="gsBest">-</span></div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:14px">
+      <input id="gsInput" type="number" min="1" max="100" placeholder="1 - 100" class="gsinput" onkeydown="if(event.key==='Enter')gsGuess()">
+      <button class="btn" onclick="gsGuess()">Đoán</button>
+    </div>
+    <div id="gsMsg"></div>
+    <button class="btn ghost" onclick="gsNew()">🔄 Số mới</button>
+  </div>
+
+  <div class="panel" id="tWheel" hidden>
+    <p class="sub">Quay một vòng xem đầu năm được lộc gì.</p>
+    <div class="wheelwrap">
+      <div class="pointer">▼</div>
+      <div class="wheel" id="wheel"></div>
+    </div>
+    <div id="whMsg"></div>
+    <button class="btn" id="whBtn" onclick="spin()">🎡 Quay</button>
+  </div>
 </section>
 
 <section id="lucky" style="background:#fff4e6">
@@ -367,6 +432,118 @@
     }
   }
   newGame();
+
+  // ===== Tabs trò chơi =====
+  document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
+    document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x === t));
+    document.querySelectorAll(".panel").forEach(p => p.hidden = p.id !== t.dataset.tab);
+  });
+
+  // ===== Bầu cua (xu ảo) =====
+  const BC = [["🦌","Nai"],["🍐","Bầu"],["🐓","Gà"],["🐟","Cá"],["🦀","Cua"],["🦐","Tôm"]];
+  const BC_KEY = "baucua-coins";
+  let bcCoins = parseInt(localStorage.getItem(BC_KEY), 10);
+  if (!(bcCoins >= 0)) bcCoins = 100;
+  let bcBets = [0,0,0,0,0,0], bcBusy = false;
+  function bcSave() { try { localStorage.setItem(BC_KEY, bcCoins); } catch (e) {} }
+  function bcRender(wins) {
+    const board = document.getElementById("bcBoard");
+    board.innerHTML = "";
+    BC.forEach(([ic, nm], i) => {
+      const c = document.createElement("button");
+      c.className = "bccell" + (wins && wins[i] ? " win" : "");
+      c.innerHTML = '<span class="ic">' + ic + '</span><span class="nm">' + nm + '</span>' +
+        (bcBets[i] ? '<span class="bet">' + bcBets[i] + '</span>' : "");
+      c.onclick = () => bcBet(i);
+      board.appendChild(c);
+    });
+    const total = bcBets.reduce((a, b) => a + b, 0);
+    document.getElementById("bcCoins").textContent = bcCoins - total;
+    document.getElementById("bcBetTotal").textContent = total;
+  }
+  function bcBet(i) {
+    if (bcBusy) return;
+    const total = bcBets.reduce((a, b) => a + b, 0);
+    if (bcCoins - total < 10) { document.getElementById("bcMsg").textContent = "Hết xu để đặt rồi. Bấm \"Xin lại 100 xu\" nhé!"; return; }
+    bcBets[i] += 10; document.getElementById("bcMsg").textContent = ""; bcRender();
+  }
+  function bcClear() { if (bcBusy) return; bcBets = [0,0,0,0,0,0]; document.getElementById("bcMsg").textContent = ""; bcRender(); }
+  function bcReset() { if (bcBusy) return; bcCoins = 100; bcBets = [0,0,0,0,0,0]; bcSave(); document.getElementById("bcMsg").textContent = "Đã nhận 100 xu mới."; bcRender(); }
+  function bcRoll() {
+    if (bcBusy) return;
+    const total = bcBets.reduce((a, b) => a + b, 0);
+    if (!total) { document.getElementById("bcMsg").textContent = "Đặt cược vào ít nhất 1 ô trước đã."; return; }
+    bcBusy = true;
+    const dice = document.getElementById("bcDice"), spans = dice.querySelectorAll("span");
+    dice.classList.add("rolling");
+    const anim = setInterval(() => spans.forEach(s => s.textContent = BC[Math.floor(Math.random() * 6)][0]), 90);
+    setTimeout(() => {
+      clearInterval(anim); dice.classList.remove("rolling");
+      const res = [0,1,2].map(() => Math.floor(Math.random() * 6));
+      res.forEach((r, k) => spans[k].textContent = BC[r][0]);
+      const hits = [0,0,0,0,0,0]; res.forEach(r => hits[r]++);
+      let delta = 0;
+      bcBets.forEach((b, i) => { if (b) delta += hits[i] ? b * hits[i] : -b; });
+      bcCoins += delta; bcSave();
+      const names = res.map(r => BC[r][1]).join(" - ");
+      document.getElementById("bcMsg").textContent = names + ": " +
+        (delta > 0 ? "Bạn thắng " + delta + " xu 🎉" : delta < 0 ? "Bạn thua " + (-delta) + " xu" : "Hoà vốn");
+      const wins = hits.map((h, i) => h > 0 && bcBets[i] > 0);
+      bcBets = [0,0,0,0,0,0]; bcBusy = false;
+      bcRender(wins);
+    }, 1200);
+  }
+  bcRender();
+
+  // ===== Đoán số =====
+  let gsSecret, gsTries;
+  function gsNew() {
+    gsSecret = 1 + Math.floor(Math.random() * 100); gsTries = 0;
+    document.getElementById("gsTries").textContent = 0;
+    document.getElementById("gsMsg").textContent = "";
+    document.getElementById("gsInput").value = "";
+    document.getElementById("gsBest").textContent = localStorage.getItem("guess-best") || "-";
+  }
+  function gsGuess() {
+    const inp = document.getElementById("gsInput"), n = parseInt(inp.value, 10), m = document.getElementById("gsMsg");
+    if (!(n >= 1 && n <= 100)) { m.textContent = "Nhập một số từ 1 đến 100 nhé."; return; }
+    gsTries++; document.getElementById("gsTries").textContent = gsTries;
+    if (n < gsSecret) m.textContent = n + " nhỏ quá, cao lên chút ⬆";
+    else if (n > gsSecret) m.textContent = n + " lớn quá, thấp xuống chút ⬇";
+    else {
+      m.textContent = "🎉 Đúng rồi! Số " + gsSecret + ", bạn đoán " + gsTries + " lần.";
+      const best = parseInt(localStorage.getItem("guess-best"), 10);
+      if (!(best <= gsTries)) { try { localStorage.setItem("guess-best", gsTries); } catch (e) {} document.getElementById("gsBest").textContent = gsTries; }
+    }
+    inp.select();
+  }
+  gsNew();
+
+  // ===== Vòng quay may mắn =====
+  const WHEEL = ["Phát tài", "Bình an", "Thăng chức", "Sức khoẻ", "Có người yêu", "Tăng lương", "Du lịch", "Vạn sự như ý"];
+  const WCOL = ["#c0262d", "#d98a1c", "#9b1b1f", "#e0a02a"];
+  let wRot = 0, wBusy = false;
+  (function buildWheel() {
+    const w = document.getElementById("wheel"), n = WHEEL.length, step = 360 / n;
+    w.style.background = "conic-gradient(" + WHEEL.map((_, i) =>
+      WCOL[i % WCOL.length] + " " + (i * step) + "deg " + ((i + 1) * step) + "deg").join(",") + ")";
+    WHEEL.forEach((t, i) => {
+      const s = document.createElement("div");
+      s.className = "seg"; s.textContent = t;
+      s.style.transform = "rotate(" + (i * step + step / 2 - 90) + "deg)";
+      w.appendChild(s);
+    });
+  })();
+  function spin() {
+    if (wBusy) return;
+    wBusy = true; document.getElementById("whMsg").textContent = "";
+    const n = WHEEL.length, step = 360 / n, idx = Math.floor(Math.random() * n);
+    // Đưa tâm ô idx lên đúng vị trí kim (đỉnh vòng tròn)
+    const target = 360 - (idx * step + step / 2);
+    wRot += 360 * 5 + ((target - (wRot % 360)) + 360) % 360;
+    document.getElementById("wheel").style.transform = "rotate(" + wRot + "deg)";
+    setTimeout(() => { document.getElementById("whMsg").textContent = "🎉 Năm nay bạn được: " + WHEEL[idx] + "!"; wBusy = false; }, 4100);
+  }
 
   // ===== Số may mắn (chỉ để giải trí) =====
   const LUCKY_MSGS = [
