@@ -61,15 +61,29 @@
   .cfg .btns { flex-wrap:wrap; margin-top:6px; }
   .cfgmsg { color:#2e7d32; font-weight:600; min-height:20px; margin-top:10px; }
   .hint { color:#8a6f66; font-size:13px; line-height:1.5; }
+  .gstat { color:#8a6f66; font-weight:600; margin-bottom:18px; }
+  .board { display:grid; grid-template-columns:repeat(4,80px); gap:12px; justify-content:center; margin:0 auto 16px; }
+  .card { width:80px; height:80px; border-radius:12px; border:none; background:linear-gradient(var(--red2),var(--red)); color:var(--gold); font-size:30px; cursor:pointer; transition:transform .15s; }
+  .card:hover { transform:translateY(-3px); }
+  .card.flip, .card.done { background:#fff; border:2px solid var(--gold); }
+  .card.done { opacity:.55; cursor:default; transform:none; }
+  #gMsg { color:var(--red); font-weight:700; min-height:24px; margin-bottom:14px; }
+  .luckybox { max-width:640px; margin:0 auto; background:#fff; border:1px solid #f0dcc0; border-radius:20px; padding:36px 24px; box-shadow:0 6px 18px rgba(155,27,31,.08); }
+  .luckybox .lbl { color:#c48a2c; letter-spacing:3px; font-size:12px; font-weight:700; }
+  .luckynum { font-family:var(--serif); font-size:clamp(56px,10vw,96px); color:var(--red); font-weight:700; margin:10px 0; }
+  .luckynum.set { font-size:clamp(26px,5vw,40px); letter-spacing:2px; }
+  #luckyText { color:var(--ink); font-weight:600; margin-bottom:20px; min-height:22px; }
+  .btn.ghost { background:#fff; border:2px solid var(--gold); }
+  .note { color:#8a6f66; font-size:12px; margin-top:16px; }
   footer { background:#5e0d10; color:#f1d9b5; text-align:center; padding:22px; font-size:13px; }
-  @media (max-width:640px){ nav { display:none; } .box { width:42%; } }
+  @media (max-width:640px){ nav { display:none; } .box { width:42%; } .board { grid-template-columns:repeat(4,64px); } .card { width:64px; height:64px; font-size:24px; } }
 </style>
 </head>
 <body>
 <div class="topbar">✦ XUÂN ĐINH MÙI 2027 ✦</div>
 <header>
   <div class="brand"><div class="seal" id="seal">春</div><div><b>Sắp Tết</b><small>Một chút xuân, một chút thương</small></div></div>
-  <nav><a href="#countdown">Đếm ngược</a><a href="#calendar">Lịch âm</a><a href="#wishes">Lời chúc</a><a href="#lixi">Lì xì</a></nav>
+  <nav><a href="#countdown">Đếm ngược</a><a href="#calendar">Lịch âm</a><a href="#wishes">Lời chúc</a><a href="#lixi">Lì xì</a><a href="#game">Trò chơi</a><a href="#lucky">Số may mắn</a></nav>
 </header>
 
 <div class="hero">
@@ -123,6 +137,32 @@
   <div id="lxResult"></div>
   <div style="margin-top:22px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
     <button class="btn" onclick="buildEnvelopes()">🔄 Bốc lại</button>
+  </div>
+</section>
+
+<section id="game">
+  <div class="eyebrow">TRÒ CHƠI</div>
+  <h2>Lật thẻ đón xuân</h2>
+  <p class="sub">Lật 2 thẻ giống nhau để ghép đôi. Ghép hết 8 cặp với ít lượt nhất.</p>
+  <div class="gstat">Lượt: <span id="gMoves">0</span> · Thời gian: <span id="gTime">0</span> giây</div>
+  <div class="board" id="gBoard"></div>
+  <div id="gMsg"></div>
+  <button class="btn" onclick="newGame()">🔄 Chơi lại</button>
+</section>
+
+<section id="lucky" style="background:#fff4e6">
+  <div class="eyebrow">LỘC XUÂN NGẪU NHIÊN</div>
+  <h2>Con số may mắn đầu năm ✨</h2>
+  <p class="sub">Bấm nhận một con số ngẫu nhiên để lấy hên đầu xuân. Đây chỉ là trò vui, không phải dự đoán xổ số hay gợi ý cá cược.</p>
+  <div class="luckybox">
+    <div class="lbl">CON SỐ LẤY HÊN CỦA BẠN</div>
+    <div class="luckynum" id="luckyNum">??</div>
+    <div id="luckyText">Mời bạn nhận lộc xuân từ Thần Tài!</div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="btn" onclick="luckyOne()">✨ Xin số may mắn</button>
+      <button class="btn ghost" onclick="luckySet()">🎟 Tạo bộ số ngẫu nhiên 6/55</button>
+    </div>
+    <p class="note">Các số được tạo hoàn toàn ngẫu nhiên chỉ để giải trí.</p>
   </div>
 </section>
 
@@ -276,6 +316,80 @@
     else prompt("Copy link này:", url);
   }
   buildEnvelopes();
+
+  // ===== Trò chơi: lật thẻ ghép đôi =====
+  const ICONS = ["🧧", "🏮", "🌸", "🍊", "🎆", "🐐", "🍉", "🎋"];
+  const BACK = "春";
+  let first = null, lock = false, moves = 0, matched = 0, startT = null, gTimer = null;
+  function shuffle(a) {
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+  function gStat() {
+    document.getElementById("gMoves").textContent = moves;
+    document.getElementById("gTime").textContent = startT ? Math.floor((Date.now() - startT) / 1000) : 0;
+  }
+  function newGame() {
+    clearInterval(gTimer); gTimer = null; startT = null;
+    first = null; lock = false; moves = 0; matched = 0;
+    document.getElementById("gMsg").textContent = "";
+    const board = document.getElementById("gBoard");
+    board.innerHTML = "";
+    shuffle(ICONS.concat(ICONS)).forEach(icon => {
+      const c = document.createElement("button");
+      c.className = "card"; c.textContent = BACK; c.dataset.icon = icon;
+      c.onclick = () => flip(c);
+      board.appendChild(c);
+    });
+    gStat();
+  }
+  function flip(c) {
+    if (lock || c.classList.contains("flip") || c.classList.contains("done")) return;
+    if (!startT) { startT = Date.now(); gTimer = setInterval(gStat, 1000); }
+    c.classList.add("flip"); c.textContent = c.dataset.icon;
+    if (!first) { first = c; return; }
+    moves++; gStat();
+    if (first.dataset.icon === c.dataset.icon) {
+      first.classList.add("done"); c.classList.add("done");
+      first = null; matched++;
+      if (matched === ICONS.length) {
+        clearInterval(gTimer); gStat();
+        document.getElementById("gMsg").textContent =
+          "🎉 Ghép xong 8 cặp trong " + moves + " lượt, " + Math.floor((Date.now() - startT) / 1000) + " giây!";
+      }
+    } else {
+      lock = true;
+      const a = first; first = null;
+      setTimeout(() => {
+        [a, c].forEach(x => { x.classList.remove("flip"); x.textContent = BACK; });
+        lock = false;
+      }, 700);
+    }
+  }
+  newGame();
+
+  // ===== Số may mắn (chỉ để giải trí) =====
+  const LUCKY_MSGS = [
+    "Thần Tài gõ cửa, lộc vào đầy nhà!",
+    "Số này mang hên cả năm đó nha.",
+    "Năm mới phát tài, phát lộc, phát cả sức khỏe.",
+    "Giữ số này làm bùa may mắn đầu xuân.",
+    "Một năm hanh thông, mọi việc thuận buồm xuôi gió."
+  ];
+  function luckyOne() {
+    const el = document.getElementById("luckyNum");
+    el.classList.remove("set");
+    el.textContent = pad(Math.floor(Math.random() * 100));
+    document.getElementById("luckyText").textContent = LUCKY_MSGS[Math.floor(Math.random() * LUCKY_MSGS.length)];
+  }
+  function luckySet() {
+    const s = new Set();
+    while (s.size < 6) s.add(1 + Math.floor(Math.random() * 55));
+    const el = document.getElementById("luckyNum");
+    el.classList.add("set");
+    el.textContent = [...s].sort((a, b) => a - b).map(pad).join(" · ");
+    document.getElementById("luckyText").textContent = "Bộ số ngẫu nhiên của bạn, chỉ để vui thôi nhé!";
+  }
 </script>
 </body>
 </html>
