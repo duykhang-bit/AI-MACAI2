@@ -88,6 +88,11 @@
   .pointer { position:absolute; top:-14px; left:50%; transform:translateX(-50%); color:var(--red); font-size:30px; z-index:2; }
   .wheel { width:100%; height:100%; border-radius:50%; border:6px solid var(--gold); box-shadow:0 6px 18px rgba(155,27,31,.2); position:relative; transition:transform 4s cubic-bezier(.17,.67,.2,1); }
   .wheel .seg { position:absolute; left:50%; top:50%; width:50%; transform-origin:0 50%; text-align:right; padding-right:14px; font-size:12px; font-weight:700; color:#fff; margin-top:-8px; }
+  .whedit { max-width:480px; margin:20px auto 0; text-align:left; background:#fff; border:1px solid #f0dcc0; border-radius:16px; padding:18px; }
+  .whedit[hidden] { display:none; }
+  .whedit label { display:block; font-weight:600; color:var(--ink); font-size:14px; margin-bottom:12px; }
+  .whedit small { font-weight:400; color:#8a6f66; }
+  .whedit textarea { width:100%; margin-top:6px; padding:10px; border:1px solid #e6c58f; border-radius:10px; font:inherit; }
   .luckybox { max-width:640px; margin:0 auto; background:#fff; border:1px solid #f0dcc0; border-radius:20px; padding:36px 24px; box-shadow:0 6px 18px rgba(155,27,31,.08); }
   .luckybox .lbl { color:#c48a2c; letter-spacing:3px; font-size:12px; font-weight:700; }
   .luckynum { font-family:var(--serif); font-size:clamp(56px,10vw,96px); color:var(--red); font-weight:700; margin:10px 0; }
@@ -211,7 +216,20 @@
       <div class="wheel" id="wheel"></div>
     </div>
     <div id="whMsg"></div>
-    <button class="btn" id="whBtn" onclick="spin()">🎡 Quay</button>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="btn" id="whBtn" onclick="spin()">🎡 Quay</button>
+      <button class="btn ghost" onclick="whToggleEdit()">✏️ Sửa nội dung</button>
+    </div>
+    <div class="whedit" id="whEdit" hidden>
+      <label>Nội dung vòng quay <small>(mỗi dòng 1 ô, từ 2 đến 16 ô, mỗi ô tối đa 20 ký tự)</small>
+        <textarea id="whItems" rows="8"></textarea></label>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" onclick="whSave()">💾 Lưu</button>
+        <button class="btn ghost" onclick="whShare()">🔗 Copy link chia sẻ</button>
+        <button class="btn" style="background:#eee" onclick="whReset()">↺ Mặc định</button>
+      </div>
+      <p id="whEditMsg" class="cfgmsg"></p>
+    </div>
   </div>
 </section>
 
@@ -520,20 +538,74 @@
   gsNew();
 
   // ===== Vòng quay may mắn =====
-  const WHEEL = ["Phát tài", "Bình an", "Thăng chức", "Sức khoẻ", "Có người yêu", "Tăng lương", "Du lịch", "Vạn sự như ý"];
+  // Nội dung vòng quay do người dùng tự sửa.
+  // Thứ tự ưu tiên: link chia sẻ (?wh=...) > nội dung đã lưu trên máy > mặc định
+  const WHEEL_DEFAULT = ["Phát tài", "Bình an", "Thăng chức", "Sức khoẻ", "Có người yêu", "Tăng lương", "Du lịch", "Vạn sự như ý"];
+  const WH_KEY = "wheel-items";
   const WCOL = ["#c0262d", "#d98a1c", "#9b1b1f", "#e0a02a"];
+  function whClean(list) {
+    const items = (Array.isArray(list) ? list : []).map(x => String(x).trim().slice(0, 20)).filter(Boolean).slice(0, 16);
+    return items.length >= 2 ? items : null;
+  }
+  function whLoad() {
+    const q = new URLSearchParams(location.search).get("wh");
+    if (q) { try { const v = whClean(dec(q)); if (v) return v; } catch (e) {} }
+    try { const v = whClean(JSON.parse(localStorage.getItem(WH_KEY))); if (v) return v; } catch (e) {}
+    return WHEEL_DEFAULT.slice();
+  }
+  let WHEEL = whLoad();
   let wRot = 0, wBusy = false;
-  (function buildWheel() {
+  function buildWheel() {
     const w = document.getElementById("wheel"), n = WHEEL.length, step = 360 / n;
+    // Số ô lẻ thì dùng 3 màu để 2 ô cạnh nhau (ô cuối và ô đầu) không trùng màu
+    const cols = n % 2 ? WCOL.slice(0, 3) : WCOL;
     w.style.background = "conic-gradient(" + WHEEL.map((_, i) =>
-      WCOL[i % WCOL.length] + " " + (i * step) + "deg " + ((i + 1) * step) + "deg").join(",") + ")";
+      cols[i % cols.length] + " " + (i * step) + "deg " + ((i + 1) * step) + "deg").join(",") + ")";
+    w.innerHTML = "";
+    const fs = n <= 8 ? 12 : n <= 12 ? 11 : 10;
     WHEEL.forEach((t, i) => {
       const s = document.createElement("div");
-      s.className = "seg"; s.textContent = t;
+      s.className = "seg"; s.textContent = t; s.style.fontSize = fs + "px";
       s.style.transform = "rotate(" + (i * step + step / 2 - 90) + "deg)";
       w.appendChild(s);
     });
-  })();
+  }
+  buildWheel();
+  if (new URLSearchParams(location.search).get("wh")) document.querySelector('.tab[data-tab="tWheel"]').click();
+
+  function whMsg(t) { const m = document.getElementById("whEditMsg"); m.textContent = t; setTimeout(() => m.textContent = "", 3000); }
+  function whToggleEdit() {
+    const box = document.getElementById("whEdit");
+    box.hidden = !box.hidden;
+    if (!box.hidden) document.getElementById("whItems").value = WHEEL.join("\n");
+  }
+  function whRead() { return whClean(document.getElementById("whItems").value.split("\n")); }
+  function whSave() {
+    if (wBusy) { whMsg("Đợi vòng quay dừng rồi lưu nhé."); return; }
+    const v = whRead();
+    if (!v) { whMsg("⚠ Cần ít nhất 2 dòng có nội dung."); return; }
+    WHEEL = v;
+    try { localStorage.setItem(WH_KEY, JSON.stringify(v)); } catch (e) {}
+    if (new URLSearchParams(location.search).get("wh")) history.replaceState(null, "", location.pathname + "#game");
+    document.getElementById("whItems").value = v.join("\n");
+    document.getElementById("whMsg").textContent = "";
+    buildWheel(); whMsg("✅ Đã lưu " + v.length + " ô, bấm Quay thử nhé.");
+  }
+  function whReset() {
+    if (wBusy) return;
+    WHEEL = WHEEL_DEFAULT.slice();
+    try { localStorage.removeItem(WH_KEY); } catch (e) {}
+    document.getElementById("whItems").value = WHEEL.join("\n");
+    buildWheel(); whMsg("↺ Đã về nội dung mặc định.");
+  }
+  function whShare() {
+    const v = whRead();
+    if (!v) { whMsg("⚠ Cần ít nhất 2 dòng có nội dung."); return; }
+    const url = location.origin + location.pathname + "?wh=" + encodeURIComponent(enc(v)) + "#game";
+    const done = () => whMsg("🔗 Đã copy link. Người mở link sẽ quay theo nội dung của bạn.");
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, () => prompt("Copy link này:", url));
+    else prompt("Copy link này:", url);
+  }
   function spin() {
     if (wBusy) return;
     wBusy = true; document.getElementById("whMsg").textContent = "";
