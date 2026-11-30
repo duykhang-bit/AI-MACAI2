@@ -4,6 +4,7 @@ reports/*
 !reports/.gitkeep
 !reports/export_testcases.py
 !reports/validate_testcases.py
+!reports/train_notify.py
 .DS_Store
 *.log
 .env
@@ -16,3 +17,10 @@ allure-results/
 *.class
 bin/
 target/
+
+# TestNG output, Visual Studio cache, Python cache, file táº¡m
+test-output/
+.vs/
+__pycache__/
+*.bak
+.kiro/tmp_*
