@@ -100,6 +100,30 @@
   #luckyText { color:var(--ink); font-weight:600; margin-bottom:20px; min-height:22px; }
   .btn.ghost { background:#fff; border:2px solid var(--gold); }
   .note { color:#8a6f66; font-size:12px; margin-top:16px; }
+  .ctbox { max-width:760px; margin:0 auto; background:#fff; border:1px solid #f0dcc0; border-radius:20px; padding:24px; text-align:left; box-shadow:0 6px 18px rgba(155,27,31,.08); }
+  .ctbox[hidden] { display:none; }
+  .ctbox h3 { font-family:var(--serif); color:var(--ink); margin:18px 0 10px; }
+  .ctbox input, .ctbox select { padding:10px 12px; border:1px solid #e6c58f; border-radius:10px; font:inherit; min-width:0; }
+  .ctrow { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .ctrow > * { flex:1 1 140px; }
+  .ctrow .btn { flex:0 0 auto; }
+  .ctuser { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px; color:var(--ink); }
+  .ctsum { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:16px 0; }
+  .ctsum div { background:var(--cream); border-radius:14px; padding:14px; text-align:center; }
+  .ctsum span { display:block; color:#8a6f66; font-size:12px; letter-spacing:1px; text-transform:uppercase; }
+  .ctsum b { display:block; font-size:20px; margin-top:4px; color:var(--ink); }
+  .ctsum .neg { color:#c62828; } .ctsum .pos { color:#2e7d32; }
+  .ctbar { display:grid; grid-template-columns:110px 1fr 120px; gap:10px; align-items:center; margin:6px 0; font-size:14px; }
+  .ctbar .tr { background:#f6ead7; border-radius:999px; height:12px; overflow:hidden; }
+  .ctbar .fl { background:var(--red2); height:100%; }
+  .ctbar .am { text-align:right; font-weight:600; }
+  .cttable { width:100%; border-collapse:collapse; font-size:14px; }
+  .cttable td, .cttable th { padding:8px 6px; border-bottom:1px solid #f3e4cc; text-align:left; }
+  .cttable td.am, .cttable th.am { text-align:right; }
+  .ctdel { border:none; background:none; color:#c62828; cursor:pointer; font-size:16px; }
+  .ctmsg { color:#c62828; font-weight:600; min-height:20px; margin-top:8px; }
+  .ctempty { color:#8a6f66; text-align:center; padding:12px; }
+  @media (max-width:640px){ .ctsum { grid-template-columns:1fr; } .ctbar { grid-template-columns:80px 1fr 96px; } }
   footer { background:#5e0d10; color:#f1d9b5; text-align:center; padding:22px; font-size:13px; }
   @media (max-width:640px){ nav { display:none; } .box { width:42%; } .board { grid-template-columns:repeat(4,64px); } .card { width:64px; height:64px; font-size:24px; } .bcboard { grid-template-columns:repeat(3,96px); } .bccell { height:92px; } .wheelwrap { width:260px; height:260px; } }
 </style>
@@ -108,7 +132,7 @@
 <div class="topbar">✦ XUÂN ĐINH MÙI 2027 ✦</div>
 <header>
   <div class="brand"><div class="seal" id="seal">春</div><div><b>Sắp Tết</b><small>Một chút xuân, một chút thương</small></div></div>
-  <nav><a href="#countdown">Đếm ngược</a><a href="#calendar">Lịch âm</a><a href="#wishes">Lời chúc</a><a href="#lixi">Lì xì</a><a href="#game">Trò chơi</a><a href="#lucky">Số may mắn</a></nav>
+  <nav><a href="#countdown">Đếm ngược</a><a href="#calendar">Lịch âm</a><a href="#wishes">Lời chúc</a><a href="#lixi">Lì xì</a><a href="#game">Trò chơi</a><a href="#lucky">Số may mắn</a><a href="#chitieu">Chi tiêu</a></nav>
 </header>
 
 <div class="hero">
@@ -246,6 +270,66 @@
       <button class="btn ghost" onclick="luckySet()">🎟 Tạo bộ số ngẫu nhiên 6/55</button>
     </div>
     <p class="note">Các số được tạo hoàn toàn ngẫu nhiên chỉ để giải trí.</p>
+  </div>
+</section>
+
+<section id="chitieu">
+  <div class="eyebrow">SỔ CHI TIÊU</div>
+  <h2>Chi tiêu hằng tháng 💰</h2>
+  <p class="sub">Tạo tài khoản tạm để ghi thu chi của riêng bạn. Dữ liệu chỉ lưu trên trình duyệt của máy này.</p>
+
+  <div class="ctbox" id="ctLogin">
+    <h3 style="margin-top:0">Đăng nhập / Tạo tài khoản</h3>
+    <div class="ctrow">
+      <input id="ctName" placeholder="Tên tài khoản" maxlength="30" autocomplete="username">
+      <input id="ctPin" type="password" placeholder="Mật khẩu (tùy chọn)" maxlength="30" autocomplete="current-password" onkeydown="if(event.key==='Enter')ctLogin()">
+      <button class="btn" onclick="ctLogin()">Vào sổ</button>
+    </div>
+    <p class="ctmsg" id="ctLoginMsg"></p>
+    <p class="note" style="text-align:left">Tên chưa có thì tự tạo mới. Đây là tài khoản tạm: xóa dữ liệu trình duyệt hoặc đổi máy sẽ không thấy sổ cũ.</p>
+  </div>
+
+  <div class="ctbox" id="ctApp" hidden>
+    <div class="ctuser">
+      <div>👤 <b id="ctWho"></b></div>
+      <div class="ctrow" style="flex:0 0 auto">
+        <input id="ctMonth" type="month" onchange="ctRender()">
+        <button class="btn ghost" onclick="ctLogout()">Đăng xuất</button>
+      </div>
+    </div>
+
+    <h3>Thu nhập tháng này</h3>
+    <div class="ctrow">
+      <input id="ctIncome" type="number" min="0" step="1000" placeholder="Ví dụ: 15000000">
+      <button class="btn" onclick="ctSaveIncome()">Lưu thu nhập</button>
+    </div>
+
+    <div class="ctsum">
+      <div><span>Thu nhập</span><b id="ctSumIn">0 ₫</b></div>
+      <div><span>Đã chi</span><b id="ctSumOut">0 ₫</b></div>
+      <div><span>Còn lại</span><b id="ctSumLeft">0 ₫</b></div>
+    </div>
+
+    <h3>Thêm khoản chi</h3>
+    <div class="ctrow">
+      <input id="ctDate" type="date">
+      <input id="ctAmount" type="number" min="0" step="1000" placeholder="Số tiền">
+      <select id="ctCat"></select>
+    </div>
+    <div class="ctrow" style="margin-top:10px">
+      <input id="ctNote" placeholder="Ghi chú (ví dụ: tiền điện tháng 11)" maxlength="80" onkeydown="if(event.key==='Enter')ctAdd()">
+      <button class="btn" onclick="ctAdd()">➕ Thêm</button>
+    </div>
+    <p class="ctmsg" id="ctMsg"></p>
+
+    <h3>Chi theo danh mục</h3>
+    <div id="ctBars"></div>
+
+    <h3>Các khoản chi trong tháng</h3>
+    <table class="cttable">
+      <thead><tr><th>Ngày</th><th>Danh mục</th><th>Ghi chú</th><th class="am">Số tiền</th><th></th></tr></thead>
+      <tbody id="ctList"></tbody>
+    </table>
   </div>
 </section>
 
@@ -639,6 +723,107 @@
     el.textContent = [...s].sort((a, b) => a - b).map(pad).join(" · ");
     document.getElementById("luckyText").textContent = "Bộ số ngẫu nhiên của bạn, chỉ để vui thôi nhé!";
   }
+
+  // ===== Sổ chi tiêu (tài khoản tạm, lưu localStorage) =====
+  const CT_USERS = "ct_users", CT_SESSION = "ct_session";
+  const CT_CATS = ["Ăn uống", "Nhà ở", "Đi lại", "Hóa đơn", "Mua sắm", "Giải trí", "Sức khỏe", "Gia đình", "Khác"];
+  let ctUser = null, ctData = null;
+  const $ = id => document.getElementById(id);
+  const vnd = n => (Number(n) || 0).toLocaleString("vi-VN") + " ₫";
+  const today = () => { const d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+  function ctGet(k, dflt) { try { return JSON.parse(localStorage.getItem(k)) ?? dflt; } catch (e) { return dflt; } }
+  function ctSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  async function ctHash(name, pin) {
+    if (!pin) return "";
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("ct:" + name + ":" + pin));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  async function ctLogin() {
+    const name = $("ctName").value.trim(), pin = $("ctPin").value;
+    const m = $("ctLoginMsg");
+    if (!name) { m.textContent = "Nhập tên tài khoản."; return; }
+    const users = ctGet(CT_USERS, {}), key = name.toLowerCase(), h = await ctHash(key, pin);
+    if (users[key] === undefined) { users[key] = h; ctSet(CT_USERS, users); }
+    else if (users[key] !== h) { m.textContent = "Sai mật khẩu."; return; }
+    m.textContent = ""; $("ctPin").value = "";
+    sessionStorage.setItem(CT_SESSION, name);
+    ctOpen(name);
+  }
+  function ctLogout() { sessionStorage.removeItem(CT_SESSION); ctUser = null; $("ctApp").hidden = true; $("ctLogin").hidden = false; }
+  function ctOpen(name) {
+    ctUser = name;
+    ctData = ctGet("ct_data_" + name.toLowerCase(), { income: {}, items: [] });
+    $("ctWho").textContent = name;
+    $("ctLogin").hidden = true; $("ctApp").hidden = false;
+    if (!$("ctMonth").value) $("ctMonth").value = today().slice(0, 7);
+    if (!$("ctDate").value) $("ctDate").value = today();
+    ctRender();
+  }
+  function ctSave() { ctSet("ct_data_" + ctUser.toLowerCase(), ctData); }
+  function ctSaveIncome() {
+    const v = Number($("ctIncome").value);
+    if (!(v >= 0)) { $("ctMsg").textContent = "Thu nhập không hợp lệ."; return; }
+    ctData.income[$("ctMonth").value] = v; ctSave(); ctRender();
+  }
+  function ctAdd() {
+    const amount = Number($("ctAmount").value), date = $("ctDate").value;
+    if (!date) { $("ctMsg").textContent = "Chọn ngày."; return; }
+    if (!(amount > 0)) { $("ctMsg").textContent = "Nhập số tiền lớn hơn 0."; return; }
+    ctData.items.push({ id: Date.now() + Math.random(), date, amount, cat: $("ctCat").value, note: $("ctNote").value.trim() });
+    ctSave();
+    $("ctAmount").value = ""; $("ctNote").value = ""; $("ctMsg").textContent = "";
+    $("ctMonth").value = date.slice(0, 7);
+    ctRender();
+  }
+  function ctDel(id) {
+    if (!confirm("Xóa khoản chi này?")) return;
+    ctData.items = ctData.items.filter(x => x.id !== id); ctSave(); ctRender();
+  }
+  function ctRender() {
+    if (!ctUser) return;
+    const month = $("ctMonth").value;
+    const items = ctData.items.filter(x => x.date.startsWith(month)).sort((a, b) => b.date.localeCompare(a.date));
+    const income = ctData.income[month] || 0, spent = items.reduce((s, x) => s + x.amount, 0), left = income - spent;
+    $("ctIncome").value = ctData.income[month] ?? "";
+    $("ctSumIn").textContent = vnd(income);
+    $("ctSumOut").textContent = vnd(spent);
+    $("ctSumLeft").textContent = vnd(left);
+    $("ctSumLeft").className = left < 0 ? "neg" : "pos";
+
+    const byCat = {};
+    items.forEach(x => byCat[x.cat] = (byCat[x.cat] || 0) + x.amount);
+    const bars = $("ctBars"); bars.innerHTML = "";
+    const cats = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+    if (!cats.length) bars.innerHTML = '<div class="ctempty">Chưa có khoản chi nào trong tháng này.</div>';
+    cats.forEach(([c, v]) => {
+      const row = document.createElement("div"); row.className = "ctbar";
+      const pct = spent ? Math.round(v / spent * 100) : 0;
+      row.innerHTML = '<span></span><div class="tr"><div class="fl"></div></div><span class="am"></span>';
+      row.children[0].textContent = c;
+      row.querySelector(".fl").style.width = pct + "%";
+      row.children[2].textContent = vnd(v) + " · " + pct + "%";
+      bars.appendChild(row);
+    });
+
+    const list = $("ctList"); list.innerHTML = "";
+    if (!items.length) list.innerHTML = '<tr><td colspan="5" class="ctempty">Trống</td></tr>';
+    items.forEach(x => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = "<td></td><td></td><td></td><td class='am'></td><td><button class='ctdel' title='Xóa'>✕</button></td>";
+      tr.children[0].textContent = x.date.split("-").reverse().join("/");
+      tr.children[1].textContent = x.cat;
+      tr.children[2].textContent = x.note;
+      tr.children[3].textContent = vnd(x.amount);
+      tr.querySelector("button").onclick = () => ctDel(x.id);
+      list.appendChild(tr);
+    });
+  }
+  (function ctInit() {
+    const sel = $("ctCat");
+    CT_CATS.forEach(c => { const o = document.createElement("option"); o.textContent = c; sel.appendChild(o); });
+    const s = sessionStorage.getItem(CT_SESSION);
+    if (s) ctOpen(s);
+  })();
 </script>
 </body>
 </html>
