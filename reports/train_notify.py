@@ -34,12 +34,19 @@ MCP_SERVER = "ai-context-engine-company"
 TOKEN_URL = "https://keycloak.frt.vn/realms/ain-prod/protocol/openid-connect/token"
 CLIENT_ID = "portal"
 CHAIN_ID = "PHARMACY"
-RECIPIENTS = ["khangld10@fpt.com"]
+# Nơi nhận tin. "component" = chỉ gửi ticket thuộc component đó.
+TARGETS = [
+    {"name": "khangld10 (tất cả)", "user_emails": ["khangld10@fpt.com"]},
+    {"name": "[FP Code] Internal (family)", "group_id": "6a6da6ffe259d4b2d4307ec0",
+     "component": "family_package", "skip_if_empty": True},
+]
 JQL = (
     '((project = NTSALES AND component = "Promotion/Voucher") '
     "OR (project = FP AND component = family_package)) "
     "AND fixVersion in unreleasedVersions() ORDER BY key ASC"
 )
+# Cloudflare (rai.frt.vn, keycloak.frt.vn) chặn User-Agent mặc định "Python-urllib"
+USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) train-notify/1.0"
 JIRA_BROWSE = "https://reqs.frt.vn/browse/"
 MAX_CHARS = 1900  # send_fpt_chat cắt ở 2000 ký tự
 def log(msg: str) -> None:
@@ -96,7 +103,8 @@ def get_access_token() -> str:
             {"grant_type": "refresh_token", "client_id": CLIENT_ID, "refresh_token": refresh}
         ).encode()
         try:
-            with urllib.request.urlopen(urllib.request.Request(TOKEN_URL, data=body), timeout=30) as r:
+            req = urllib.request.Request(TOKEN_URL, data=body, headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(req, timeout=30) as r:
                 data = json.loads(r.read())
         except urllib.error.HTTPError as e:
             raise SystemExit(
@@ -137,8 +145,7 @@ class McpClient:
             "Content-Type": "application/json",
             "Accept": "application/json, text/event-stream",
             "Authorization": f"Bearer {self.token}",
-            # Cloudflare chặn User-Agent mặc định "Python-urllib"
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) train-notify/1.0",
+            "User-Agent": USER_AGENT,
         }
         if self.session_id:
             headers["Mcp-Session-Id"] = self.session_id
@@ -258,18 +265,34 @@ def main() -> None:
 
     issues = fetch_issues(mcp)
     trains = upcoming_trains(issues, today)
-    msgs = build_messages(trains, today)
     log(f"Lấy {len(issues)} ticket, {sum(len(v) for v in trains.values())} ticket thuộc {len(trains)} tàu sắp tới")
 
-    for m in msgs:
-        if args.dry_run:
-            print(m)
-            continue
-        res = mcp.call("send_fpt_chat", {"text": m, "user_emails": RECIPIENTS})
-        if not res.get("success"):
-            raise SystemExit(f"Gửi FPT Chat thất bại: {res}")
-    if not args.dry_run:
-        log(f"Đã gửi {len(msgs)} tin cho {', '.join(RECIPIENTS)}")
+    errors = []
+    for target in TARGETS:
+        if target.get("component"):
+            sub = {v: [i for i in items if target["component"] in (i.get("components") or [])]
+                   for v, items in trains.items()}
+            sub = {v: items for v, items in sub.items() if items}
+            if not sub and target.get("skip_if_empty"):
+                log(f"{target['name']}: không có tàu sắp tới, bỏ qua")
+                continue
+        else:
+            sub = trains
+        msgs = build_messages(sub, today)
+        dest = {k: target[k] for k in ("user_emails", "group_id") if k in target}
+        for m in msgs:
+            if args.dry_run:
+                print(f"--- {target['name']} ---\n{m}")
+                continue
+            res = mcp.call("send_fpt_chat", {"text": m, **dest})
+            if not res.get("success"):
+                errors.append(f"{target['name']}: {res}")
+                break
+        else:
+            if not args.dry_run:
+                log(f"Đã gửi {len(msgs)} tin cho {target['name']}")
+    if errors:
+        raise SystemExit("Gửi FPT Chat thất bại: " + "; ".join(errors))
 
 
 if __name__ == "__main__":
