@@ -39,6 +39,8 @@ TARGETS = [
     {"key": "me", "name": "khangld10 (tất cả)", "user_emails": ["khangld10@fpt.com"]},
     {"key": "family", "name": "[FP Code] Internal (family)", "group_id": "6a6da6ffe259d4b2d4307ec0",
      "component": "family_package", "skip_if_empty": True},
+    {"key": "promotion", "name": "Team Promotion (promotion)", "group_id": "686c88584961265fb2652522",
+     "component": "Promotion/Voucher", "skip_if_empty": True},
 ]
 JQL = (
     '((project = NTSALES AND component = "Promotion/Voucher") '
@@ -256,7 +258,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true", help="Chỉ in nội dung, không gửi")
     ap.add_argument("--only", choices=[t["key"] for t in TARGETS],
-                    help="Chỉ gửi cho 1 nơi: me = tin riêng, family = group [FP Code] Internal")
+                    help="Chỉ gửi cho 1 nơi: me = tin riêng, family = group [FP Code] Internal, "
+                         "promotion = group Team Promotion")
     args = ap.parse_args()
 
     today = dt.date.today()
@@ -310,4 +313,7 @@ if __name__ == "__main__":
         log(f"LỖI: {e!r}")
         raise
 #Start-ScheduledTask 'RAI Train Notify'
+#py reports\train_notify.py --only family
+
+
 
