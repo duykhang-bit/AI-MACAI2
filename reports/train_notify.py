@@ -40,7 +40,7 @@ TARGETS = [
     {"key": "family", "name": "[FP Code] Internal (family)", "group_id": "6a6da6ffe259d4b2d4307ec0",
      "component": "family_package", "skip_if_empty": True},
     {"key": "promotion", "name": "Team Promotion (promotion)", "group_id": "686c88584961265fb2652522",
-     "component": "Promotion/Voucher", "skip_if_empty": True},
+     "component": "Promotion/Voucher", "skip_if_empty": True, "exclude_qc": True},
 ]
 JQL = (
     '((project = NTSALES AND component = "Promotion/Voucher") '
@@ -277,7 +277,10 @@ def main() -> None:
         if args.only and target["key"] != args.only:
             continue
         if target.get("component"):
-            sub = {v: [i for i in items if target["component"] in (i.get("components") or [])]
+            sub = {v: [i for i in items
+                       if target["component"] in (i.get("components") or [])
+                       # exclude_qc: bỏ ticket test của QC (summary bắt đầu bằng "[QC]")
+                       and not (target.get("exclude_qc") and i.get("summary", "").lstrip().upper().startswith("[QC]"))]
                    for v, items in trains.items()}
             sub = {v: items for v, items in sub.items() if items}
             if not sub and target.get("skip_if_empty"):
@@ -314,6 +317,7 @@ if __name__ == "__main__":
         raise
 #Start-ScheduledTask 'RAI Train Notify'
 #py reports\train_notify.py --only family
+#py reports\train_notify.py --only promotion --dry-run
 
 
 
