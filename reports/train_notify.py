@@ -36,8 +36,8 @@ CLIENT_ID = "portal"
 CHAIN_ID = "PHARMACY"
 # Nơi nhận tin. "component" = chỉ gửi ticket thuộc component đó.
 TARGETS = [
-    {"name": "khangld10 (tất cả)", "user_emails": ["khangld10@fpt.com"]},
-    {"name": "[FP Code] Internal (family)", "group_id": "6a6da6ffe259d4b2d4307ec0",
+    {"key": "me", "name": "khangld10 (tất cả)", "user_emails": ["khangld10@fpt.com"]},
+    {"key": "family", "name": "[FP Code] Internal (family)", "group_id": "6a6da6ffe259d4b2d4307ec0",
      "component": "family_package", "skip_if_empty": True},
 ]
 JQL = (
@@ -255,6 +255,8 @@ def build_messages(trains: dict[str, list[dict]], today: dt.date) -> list[str]:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true", help="Chỉ in nội dung, không gửi")
+    ap.add_argument("--only", choices=[t["key"] for t in TARGETS],
+                    help="Chỉ gửi cho 1 nơi: me = tin riêng, family = group [FP Code] Internal")
     args = ap.parse_args()
 
     today = dt.date.today()
@@ -269,6 +271,8 @@ def main() -> None:
 
     errors = []
     for target in TARGETS:
+        if args.only and target["key"] != args.only:
+            continue
         if target.get("component"):
             sub = {v: [i for i in items if target["component"] in (i.get("components") or [])]
                    for v, items in trains.items()}
@@ -306,3 +310,4 @@ if __name__ == "__main__":
         log(f"LỖI: {e!r}")
         raise
 #Start-ScheduledTask 'RAI Train Notify'
+
