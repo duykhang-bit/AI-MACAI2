@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TC Dashboard — PHARMACY</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>🧪 TC Dashboard <span class="muted">chain_id: PHARMACY</span></h1>
+    <span class="muted">Nhập ticket → Kiro gen test case theo AGENTS.md → export + validate → tải Excel</span>
+  </header>
+
+  <main>
+    <section class="card" id="form-card">
+      <h2>Yêu cầu gen test case</h2>
+      <form id="req-form" autocomplete="off">
+        <label>Link hoặc mã ticket Jira <b class="req">*</b>
+          <input name="ticket_url" required placeholder="https://reqs.frt.vn/browse/NTSALES-6681">
+        </label>
+        <label>Link Confluence <span class="muted">(tùy chọn, mỗi dòng 1 link hoặc page_id)</span>
+          <textarea name="confluence_urls" rows="2" placeholder="https://confluence.frt.vn/spaces/AH/pages/360548168/..."></textarea>
+        </label>
+        <label>Mô tả / phạm vi cần test <span class="muted">(tùy chọn)</span>
+          <textarea name="description" rows="6" placeholder="VD: chỉ test luồng Sao chép cơ cấu sau khi cập nhật qua màn Review; API POST /api/promotion; rule..."></textarea>
+        </label>
+        <div class="row">
+          <label>Tên file <span class="muted">(tùy chọn)</span>
+            <input name="name" placeholder="review_co_cau">
+          </label>
+          <label>Tester
+            <input name="tester" placeholder="khangld10">
+          </label>
+        </div>
+        <div class="row envs">
+          <span>Môi trường:</span>
+          <label class="inline"><input type="checkbox" name="env" value="CI" checked> CI</label>
+          <label class="inline"><input type="checkbox" name="env" value="UAT" checked> UAT</label>
+        </div>
+
+        <div id="drop" class="drop" tabindex="0">
+          <p>📎 Kéo thả ảnh hoặc file bất kỳ (HTML wireframe, PDF, Excel, Word, txt...) vào đây, bấm để chọn, hoặc <b>Ctrl+V</b> dán screenshot<br><span class="muted small">Tối đa 20 file, mỗi file ≤ 15 MB</span></p>
+          <input type="file" id="file" multiple hidden>
+          <div id="thumbs" class="thumbs"></div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="primary" id="btn-send">🚀 Gửi Kiro gen</button>
+          <button type="button" id="btn-draft">💾 Chỉ lưu (không gửi Kiro)</button>
+        </div>
+        <p id="form-msg" class="msg"></p>
+      </form>
+    </section>
+
+    <section class="card" id="list-card">
+      <div class="list-head">
+        <h2>Các lần gen</h2>
+        <button id="btn-refresh" title="Tải lại">⟳</button>
+      </div>
+      <table class="list">
+        <thead><tr><th>Ticket</th><th>Trạng thái</th><th>Số TC</th><th>Validate</th><th>Tạo lúc</th><th></th></tr></thead>
+        <tbody id="list-body"><tr><td colspan="6" class="muted">Chưa có</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="card hidden" id="detail-card">
+      <div class="list-head">
+        <h2 id="d-title">Chi tiết</h2>
+        <div class="actions">
+          <button id="d-run">🚀 Gửi lại Kiro</button>
+          <button id="d-copy">📋 Copy prompt</button>
+          <button id="d-export">🔁 Export + Validate</button>
+          <a id="d-download" class="btn hidden" href="#">⬇️ Tải Excel</a>
+          <button id="d-close">✕</button>
+        </div>
+      </div>
+      <div id="d-meta" class="meta"></div>
+      <pre id="d-log" class="log hidden"></pre>
+      <div id="d-images" class="thumbs"></div>
+      <div class="table-wrap"><table class="tc" id="d-cases"></table></div>
+      <details><summary>Prompt gửi Kiro</summary><pre id="d-prompt" class="log"></pre></details>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
